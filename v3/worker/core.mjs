@@ -14,11 +14,23 @@ import './menu.mjs';
     query, {}, // query to find tabs with chrome.tabs
     forced: false // whether or not to filter pages
   }
+
+  "url" and "title" are rejected. The browser only lets an extension filter tabs by
+  these with the "tabs" or a host permission, and the reply would tell the caller
+  which tabs matched.
 */
+
+const privileged = ['url', 'title'];
 
 chrome.runtime.onMessageExternal.addListener((request, sender, resposne) => {
   if (request.method === 'discard') {
     log('onMessageExternal request received', request);
+
+    if (Object.keys(request.query || {}).some(key => privileged.includes(key))) {
+      log('onMessageExternal request rejected', sender.id);
+      resposne([]);
+      return;
+    }
 
     query(request.query).then((tbs = []) => {
       if (request.forced !== true) {
