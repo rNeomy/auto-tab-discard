@@ -14,23 +14,54 @@ import './menu.mjs';
     query, {}, // query to find tabs with chrome.tabs
     forced: false // whether or not to filter pages
   }
+
+  "url" and "title" are rejected. The browser only lets an extension filter tabs by
+  these with the "tabs" or a host permission, and the reply would tell the caller
+  which tabs matched.
 */
 
-chrome.runtime.onMessageExternal.addListener((request, sender, resposne) => {
-  if (request.method === 'discard') {
+const privileged = ['url', 'title'];
+
+chrome.runtime.onMessageExternal.addListener((request, sender, response) => {
+  if (request.method !== 'discard') {
+    return;
+  }
+
+  storage({'external-discard': 'reject-all', 'external-allow': []}).then(async (prefs = {}) => {
+    const policy = prefs['external-discard'];
+    const allowed = prefs['external-allow'];
+    const listed = Array.isArray(allowed) && allowed.includes(sender.id);
+    if (!sender.id || (policy !== 'allow-all' && !(policy === 'allow-list' && listed))) {
+      log('onMessageExternal request rejected', sender.id);
+      response({
+        error: 'denied',
+        message: sender.id ? `Add your extension ID (${sender.id}) to the allow list in Auto Tab Discard options` :
+          'External discard requests must come from an extension'
+      });
+      return;
+    }
+
     log('onMessageExternal request received', request);
 
-    query(request.query).then((tbs = []) => {
-      if (request.forced !== true) {
-        tbs = tbs.filter(({url = '', discarded, active}) => (url.startsWith('http') ||
-          url.startsWith('ftp')) && !discarded && !active);
-      }
-      tbs.forEach(discard);
+    if (Object.keys(request.query || {}).some(key => privileged.includes(key))) {
+      log('onMessageExternal request rejected', sender.id);
+      response({
+        error: 'denied',
+        message: 'query.url and query.title are not allowed in external discard requests'
+      });
+      return;
+    }
 
-      resposne(tbs.map(t => t.id));
-    });
-    return true;
-  }
+    let tbs = await query(request.query) || [];
+    if (request.forced !== true) {
+      tbs = tbs.filter(({url = '', discarded, active}) => (url.startsWith('http') ||
+        url.startsWith('ftp')) && !discarded && !active);
+    }
+    tbs.forEach(discard);
+
+    response(tbs.map(t => t.id));
+  });
+  return true;
 });
 
 chrome.runtime.onMessage.addListener((request, sender, resposne) => {

@@ -85,6 +85,8 @@ const restore = () => storage({
   'tab.context': true,
   'link.context': true,
   'log': false,
+  'external-discard': 'reject-all',
+  'external-allow': [],
   'whitelist': [],
   'whitelist-url': [],
   'mode': 'time-based',
@@ -191,6 +193,13 @@ const restore = () => storage({
   document.getElementById('tab.context').checked = prefs['tab.context'];
   document.getElementById('link.context').checked = prefs['link.context'];
   document.getElementById('log').checked = prefs.log;
+  const externalDiscard = document.getElementById('external-discard');
+  externalDiscard.value = prefs['external-discard'];
+  if (!externalDiscard.value) {
+    externalDiscard.value = 'reject-all';
+  }
+  const externalAllow = prefs['external-allow'];
+  document.getElementById('external-allow').value = Array.isArray(externalAllow) ? externalAllow.join(', ') : '';
   document.getElementById('whitelist').value = prefs.whitelist.join(', ');
   document.getElementById('whitelist-url').value = prefs['whitelist-url'].join(', ');
   document.getElementById('force.hostnames').value = prefs['force.hostnames'].join(', ');
@@ -314,6 +323,9 @@ document.getElementById('save').addEventListener('click', () => {
     'tab.context': document.getElementById('tab.context').checked,
     'link.context': document.getElementById('link.context').checked,
     'log': document.getElementById('log').checked,
+    'external-discard': document.getElementById('external-discard').value,
+    'external-allow': [...new Set(document.getElementById('external-allow').value
+      .split(/[,\n]/).map(id => id.trim()).filter(Boolean))],
     'faqs': document.getElementById('faqs').checked,
     'favicon': document.getElementById('favicon').checked,
     'prepends': document.getElementById('prepends').value,
