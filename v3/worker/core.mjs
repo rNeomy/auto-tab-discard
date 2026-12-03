@@ -22,13 +22,16 @@ import './menu.mjs';
 
 const privileged = ['url', 'title'];
 
-chrome.runtime.onMessageExternal.addListener((request, sender, resposne) => {
+chrome.runtime.onMessageExternal.addListener((request, sender, response) => {
   if (request.method === 'discard') {
     log('onMessageExternal request received', request);
 
     if (Object.keys(request.query || {}).some(key => privileged.includes(key))) {
       log('onMessageExternal request rejected', sender.id);
-      resposne([]);
+      response({
+        error: 'denied',
+        message: 'query.url and query.title are not allowed in external discard requests'
+      });
       return;
     }
 
@@ -39,7 +42,7 @@ chrome.runtime.onMessageExternal.addListener((request, sender, resposne) => {
       }
       tbs.forEach(discard);
 
-      resposne(tbs.map(t => t.id));
+      response(tbs.map(t => t.id));
     });
     return true;
   }

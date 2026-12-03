@@ -59,8 +59,8 @@ for (const [key, value] of [
   test(`query by ${key} from another extension is rejected before tabs are queried`, {timeout: 2000}, async () => {
     const {send, queried, discarded} = fixture();
     const reply = await send({method: 'discard', query: {[key]: value}, forced: true});
-    assert.ok(Array.isArray(reply));
-    assert.equal(reply.length, 0);
+    assert.equal(reply.error, 'denied');
+    assert.equal(reply.message, 'query.url and query.title are not allowed in external discard requests');
     assert.deepEqual(queried, []);
     assert.deepEqual(discarded, []);
   });
