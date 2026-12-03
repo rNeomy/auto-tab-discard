@@ -104,6 +104,24 @@
   "options_exceptions": {
     "message": "Exceptions"
   },
+  "options_external_discard_heading": {
+    "message": "External tab discarding"
+  },
+  "options_external_discard": {
+    "message": "Allow other extensions to discard tabs"
+  },
+  "options_external_discard_reject_all": {
+    "message": "Block all extensions"
+  },
+  "options_external_discard_allow_list": {
+    "message": "Allow listed extensions"
+  },
+  "options_external_discard_allow_all": {
+    "message": "Allow all extensions"
+  },
+  "options_external_allow": {
+    "message": "Allowed extension IDs (one per line)"
+  },
   "options_whitelist": {
     "message": "Tabs whose domain or regular expression rules match the following are not being discarded:"
   },

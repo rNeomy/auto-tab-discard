@@ -23,7 +23,24 @@ import './menu.mjs';
 const privileged = ['url', 'title'];
 
 chrome.runtime.onMessageExternal.addListener((request, sender, response) => {
-  if (request.method === 'discard') {
+  if (request.method !== 'discard') {
+    return;
+  }
+
+  storage({'external-discard': 'reject-all', 'external-allow': []}).then(async (prefs = {}) => {
+    const policy = prefs['external-discard'];
+    const allowed = prefs['external-allow'];
+    const listed = Array.isArray(allowed) && allowed.includes(sender.id);
+    if (!sender.id || (policy !== 'allow-all' && !(policy === 'allow-list' && listed))) {
+      log('onMessageExternal request rejected', sender.id);
+      response({
+        error: 'denied',
+        message: sender.id ? `Add your extension ID (${sender.id}) to the allow list in Auto Tab Discard options` :
+          'External discard requests must come from an extension'
+      });
+      return;
+    }
+
     log('onMessageExternal request received', request);
 
     if (Object.keys(request.query || {}).some(key => privileged.includes(key))) {
@@ -35,17 +52,16 @@ chrome.runtime.onMessageExternal.addListener((request, sender, response) => {
       return;
     }
 
-    query(request.query).then((tbs = []) => {
-      if (request.forced !== true) {
-        tbs = tbs.filter(({url = '', discarded, active}) => (url.startsWith('http') ||
-          url.startsWith('ftp')) && !discarded && !active);
-      }
-      tbs.forEach(discard);
+    let tbs = await query(request.query) || [];
+    if (request.forced !== true) {
+      tbs = tbs.filter(({url = '', discarded, active}) => (url.startsWith('http') ||
+        url.startsWith('ftp')) && !discarded && !active);
+    }
+    tbs.forEach(discard);
 
-      response(tbs.map(t => t.id));
-    });
-    return true;
-  }
+    response(tbs.map(t => t.id));
+  });
+  return true;
 });
 
 chrome.runtime.onMessage.addListener((request, sender, resposne) => {
