@@ -120,7 +120,7 @@
     "message": "Allow all extensions"
   },
   "options_external_allow": {
-    "message": "Allowed extension IDs (one per line)"
+    "message": "Comma-separated list of allowed extension IDs"
   },
   "options_whitelist": {
     "message": "Tabs whose domain or regular expression rules match the following are not being discarded:"

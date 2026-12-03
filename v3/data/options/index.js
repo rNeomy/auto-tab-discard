@@ -199,7 +199,7 @@ const restore = () => storage({
     externalDiscard.value = 'reject-all';
   }
   const externalAllow = prefs['external-allow'];
-  document.getElementById('external-allow').value = Array.isArray(externalAllow) ? externalAllow.join('\n') : '';
+  document.getElementById('external-allow').value = Array.isArray(externalAllow) ? externalAllow.join(', ') : '';
   document.getElementById('whitelist').value = prefs.whitelist.join(', ');
   document.getElementById('whitelist-url').value = prefs['whitelist-url'].join(', ');
   document.getElementById('force.hostnames').value = prefs['force.hostnames'].join(', ');
@@ -325,7 +325,7 @@ document.getElementById('save').addEventListener('click', () => {
     'log': document.getElementById('log').checked,
     'external-discard': document.getElementById('external-discard').value,
     'external-allow': [...new Set(document.getElementById('external-allow').value
-      .split(/[,\s]+/).filter(Boolean))],
+      .split(/[,\n]/).map(id => id.trim()).filter(Boolean))],
     'faqs': document.getElementById('faqs').checked,
     'favicon': document.getElementById('favicon').checked,
     'prepends': document.getElementById('prepends').value,
