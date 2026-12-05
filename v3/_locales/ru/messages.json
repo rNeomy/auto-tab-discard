@@ -139,6 +139,30 @@
         "message": "Исключения",
         "description": ""
     },
+    "options_external_discard_heading": {
+        "message": "Выгружать внешние вкладки",
+        "description": ""
+    },
+    "options_external_discard": {
+        "message": "Разрешить другим расширениям выгружать вкладки",
+        "description": ""
+    },
+    "options_external_discard_reject_all": {
+        "message": "Блокировать все расширения",
+        "description": ""
+    },
+    "options_external_discard_allow_list": {
+        "message": "Разрешить перечисленные расширения",
+        "description": ""
+    },
+    "options_external_discard_allow_all": {
+        "message": "Разрешить все расширения",
+        "description": ""
+    },
+    "options_external_allow": {
+        "message": "Список разрешенных идентификаторов расширений, разделенных запятыми",
+        "description": ""
+    },
     "options_whitelist": {
         "message": "Вкладки, правила домена или регулярного выражения для которых соответствуют следующим, не будут выгружены:",
         "description": ""
