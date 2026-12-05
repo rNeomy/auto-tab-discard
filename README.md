@@ -1,6 +1,10 @@
 # Auto Tab Discard
 A browser extension which uses the native tab discarding method (`chrome.tabs.discard`) to automatically reduce memory usage of inactive tabs. This extension is more efficient and should be less buggy compared to the alternatives extensions that use DOM replacement method.
 
+The published browser builds are for Chrome, Edge, Firefox, and Opera; see the store links below. The current source in [`v3/`](v3/) uses Manifest V3.
+
+In this README, an **inactive tab** means a tab that is not the active tab in its browser window. Automatic discarding also applies the configured waiting period and protections: for example, active tabs, pinned tabs (when that protection is enabled), tabs playing media, and tabs with unsaved form input can be excluded. The exact conditions are controlled by the options and exception lists; browser/system idle detection is a separate optional condition.
+
 ### Preview
 
 [![IMAGE ALT TEXT HERE](https://img.youtube.com/vi/S0rHU38OnTE/0.jpg)](https://www.youtube.com/watch?v=S0rHU38OnTE)
