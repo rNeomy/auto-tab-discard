@@ -139,6 +139,30 @@
         "message": "Uitzonderingen",
         "description": ""
     },
+    "options_external_discard_heading": {
+        "message": "Externe tabblad-deactivering",
+        "description": ""
+    },
+    "options_external_discard": {
+        "message": "Andere extensies mogen tabbladen deactiveren",
+        "description": ""
+    },
+    "options_external_discard_reject_all": {
+        "message": "Alle extensies blokkeren",
+        "description": ""
+    },
+    "options_external_discard_allow_list": {
+        "message": "Vermelde extensies toestaan",
+        "description": ""
+    },
+    "options_external_discard_allow_all": {
+        "message": "Alle extensies toestaan",
+        "description": ""
+    },
+    "options_external_allow": {
+        "message": "Kommagescheiden lijst van toegestane-extensie-ID’s",
+        "description": ""
+    },
     "options_whitelist": {
         "message": "Tabbladen waarvan het domein of reguliere-expressieregels aan het volgende voldoen worden niet gedeactiveerd:",
         "description": ""
