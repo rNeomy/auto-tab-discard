@@ -1,0 +1,335 @@
+{
+  "app_description": {
+    "message": "زِد سرعة المتصفح وخفّف الضغط على الذاكرة عندما تكون لديك علامات تبويب كثيرة مفتوحة."
+  },
+  "options_discarding_options": {
+    "message": "خيارات التفريغ"
+  },
+  "options_period01_a": {
+    "message": "تفريغ علامات التبويب غير النشطة بعد "
+  },
+  "options_period02": {
+    "message": "دقيقة (صفر للتعطيل) عندما يتجاوز عدد علامات التبويب غير النشطة "
+  },
+  "options_period04": {
+    "message": "الحد الأقصى لعدد علامات التبويب التي تُفحص للتفريغ في كل طلب تفريغ تلقائي "
+  },
+  "options_url_based": {
+    "message": "تفريغ أسماء المضيفين غير النشطة أو قواعد التعابير النمطية التالية فقط"
+  },
+  "options_tab_context": {
+    "message": "عرض عناصر التفريغ في قائمة السياق الخاصة بـ\"علامة التبويب\" (إن كانت مدعومة)"
+  },
+  "options_page_context": {
+    "message": "عرض عناصر التفريغ في قائمة السياق الخاصة بـ\"الصفحة\""
+  },
+  "options_link_context": {
+    "message": "عرض عنصر \"فتح في علامة تبويب جديدة مفرَّغة\" في قائمة السياق الخاصة بـ\"الرابط\""
+  },
+  "options_favicon": {
+    "message": "تغيير أيقونة علامات التبويب المفرَّغة (إن أمكن)"
+  },
+  "options_prepends": {
+    "message": "إضافة رمز في بداية عناوين علامات التبويب المفرَّغة (مثل 💤 أو ⏻︎) (إن أمكن)"
+  },
+  "options_startup_unpinned": {
+    "message": "تفريغ جميع علامات التبويب غير المثبّتة عند بدء تشغيل المتصفح أو الإضافة"
+  },
+  "options_startup_pinned": {
+    "message": "تفريغ جميع علامات التبويب المثبّتة عند بدء تشغيل المتصفح أو الإضافة"
+  },
+  "options_startup_release_pinned": {
+    "message": "إلغاء حالة التفريغ لجميع علامات التبويب المثبّتة عند بدء تشغيل المتصفح أو الإضافة"
+  },
+  "options_release_next_tab": {
+    "message": "إلغاء تفريغ علامة التبويب التالية (علامة التبويب على يمين علامة التبويب النشطة)"
+  },
+  "options_release_previous_tab": {
+    "message": "إلغاء تفريغ علامة التبويب السابقة (علامة التبويب على يسار علامة التبويب النشطة)"
+  },
+  "options_memory": {
+    "message": "تفريغ علامة التبويب في الخلفية إذا تجاوز استخدامها للذاكرة (totalJSHeapSize) هذا الحد (بالميغابايت)"
+  },
+  "options_discarding_conditions": {
+    "message": "شروط التفريغ"
+  },
+  "options_audio": {
+    "message": "عدم تفريغ علامة التبويب عند تشغيل الوسائط فيها"
+  },
+  "options_pinned": {
+    "message": "عدم تفريغ علامة التبويب عندما تكون مثبّتة"
+  },
+  "options_form": {
+    "message": "عدم تفريغ علامة التبويب عند وجود تغييرات في نموذج لم تُرسل بعد"
+  },
+  "options_battery": {
+    "message": "عدم تفريغ علامات التبويب عندما يكون الحاسوب موصولًا بمصدر طاقة"
+  },
+  "options_online": {
+    "message": "عدم تفريغ علامات التبويب عند عدم وجود اتصال بالإنترنت وكانت علامة التبويب غير مخزّنة مؤقتًا"
+  },
+  "options_notification_permission": {
+    "message": "عدم تفريغ علامة التبويب إذا كان بإمكانها عرض إشعارات سطح المكتب"
+  },
+  "options_idle": {
+    "message": "عدم تفريغ علامات التبويب إذا لم يكن الحاسوب في حالة \"خمول\""
+  },
+  "options_idle_timeout": {
+    "message": "مدة عدم النشاط لتحديد ما إذا كان الحاسوب في حالة خمول أم لا (بالدقائق)"
+  },
+  "options_exceptions": {
+    "message": "الاستثناءات"
+  },
+  "options_whitelist": {
+    "message": "علامات التبويب ذات أسماء المضيفين أو قواعد التعابير النمطية التالية لا تُفرَّغ:"
+  },
+  "options_left_click": {
+    "message": "إجراء النقر الأيسر على شريط الأدوات"
+  },
+  "options_click_popup": {
+    "message": "فتح النافذة المنبثقة"
+  },
+  "options_click_discard_tab": {
+    "message": "تفريغ علامة التبويب"
+  },
+  "options_click_discard_tabs": {
+    "message": "تفريغ جميع علامات التبويب الأخرى"
+  },
+  "options_click_release_tabs": {
+    "message": "إلغاء تفريغ جميع علامات التبويب الأخرى"
+  },
+  "options_click_discard_window": {
+    "message": "تفريغ علامات التبويب الأخرى في هذه النافذة"
+  },
+  "options_click_release_window": {
+    "message": "إلغاء تفريغ علامات التبويب الأخرى في هذه النافذة"
+  },
+  "options_click_discard_other_windows": {
+    "message": "تفريغ علامات التبويب في النوافذ الأخرى"
+  },
+  "options_click_release_other_windows": {
+    "message": "إلغاء تفريغ علامات التبويب في النوافذ الأخرى"
+  },
+  "options_click_toggle_allowed": {
+    "message": "تبديل خيار \"الاحتفاظ بعلامة التبويب هذه لهذه الجلسة\""
+  },
+  "options_misc": {
+    "message": "متفرقات"
+  },
+  "options_plugins": {
+    "message": "الإضافات الفرعية"
+  },
+  "options_plugin_dummy": {
+    "message": "عند التفريغ، استبدال الصفحة ببديل محلي مؤقت (تجريبي)"
+  },
+  "options_plugin_blank": {
+    "message": "فتح صفحة فارغة مؤقتة عند تفريغ جميع علامات التبويب في نافذة غير نشطة (لتتمكن من تفريغ علامة التبويب النشطة في هذه النافذة)"
+  },
+  "options_plugin_focus": {
+    "message": "إلغاء تفريغ جميع علامات التبويب في النافذة النشطة. عند التفعيل، لن تُفرَّغ أي علامة تبويب في النافذة النشطة"
+  },
+  "options_plugin_unloaded": {
+    "message": "تفريغ جميع علامات التبويب غير المحمّلة عند بدء تشغيل المتصفح. تفرّغ هذه الطريقة تقريبًا جميع علامات التبويب غير النشطة"
+  },
+  "options_plugin_trash": {
+    "message": "حذف (إزالة) علامات التبويب المفرَّغة القديمة نهائيًا إذا بقيت غير نشطة لمدة (بالساعات)"
+  },
+  "options_plugin_trash_unloaded": {
+    "message": "مع احتساب علامات التبويب القديمة غير المحمّلة أيضًا"
+  },
+  "options_plugin_trash_whitelist": {
+    "message": "حذف علامات التبويب المطابقة لأنماط الروابط التالية فقط"
+  },
+  "options_plugin_force": {
+    "message": "تفريغ أسماء المضيفين التالية فورًا عندما لا تكون علامة تبويبها نشطة"
+  },
+  "options_plugin_new": {
+    "message": "تفريغ جميع علامات التبويب غير النشطة المفتوحة حديثًا بعد تحميلها"
+  },
+  "options_plugin_youtube": {
+    "message": "حفظ الموضع الزمني في YouTube قبل التفريغ"
+  },
+  "options_log": {
+    "message": "عرض السجلات (لأغراض التصحيح فقط)"
+  },
+  "options_go_hidden": {
+    "message": "تفريغ علامة التبويب إذا كانت مخفية"
+  },
+  "options_use_cache": {
+    "message": "استخدام ذاكرة التخزين المؤقت: عند التفعيل، تتحقق الإضافة مرة واحدة فقط مما إذا كانت علامة التبويب مثبّتة أو كان المتصفح موصولًا بالبطارية"
+  },
+  "options_simultaneous_jobs": {
+    "message": "عدد مهام التفريغ المتزامنة المسموح بها"
+  },
+  "options_faqs": {
+    "message": "فتح صفحة الأسئلة الشائعة عند التحديث"
+  },
+  "options_footnote_1": {
+    "message": "يمكن استخدام مطابقة التعابير النمطية بالكلمة المفتاحية \"re:\". مثلًا، لإضافة جميع الروابط التي تحتوي على الكلمة \"google\" إلى القائمة البيضاء استخدم \"re:google\"."
+  },
+  "options_footnote_2": {
+    "message": "تُفحص قيمة totalJSHeapSize للمستند الرئيسي. إذا تجاوزت هذه الذاكرة القيمة التي يحددها المستخدم (أدنى قيمة مقبولة 10 ميغابايت)، فستُفرَّغ علامة التبويب. لاحظ أن هذا الخيار متاح فقط إذا كان متصفحك يدعم 'window.performance.memory'"
+  },
+  "options_footnote_4": {
+    "message": "لاستخدام مدة مخصّصة لقاعدة ما، أضف @{number}{unit} في نهايتها (مثلًا: google.com@3d سيحذف روابط google.com بعد 3 أيام). الوحدات الصالحة هي (h) للساعات، و(d) للأيام، و(w) للأسابيع، و(mo) للأشهر"
+  },
+  "options_reset": {
+    "message": "إعادة ضبط المصنع"
+  },
+  "options_import": {
+    "message": "استيراد الإعدادات"
+  },
+  "options_export": {
+    "message": "تصدير الإعدادات"
+  },
+  "options_save": {
+    "message": "حفظ الخيارات"
+  },
+  "options_support": {
+    "message": "دعم التطوير"
+  },
+  "options_favicon_delay": {
+    "message": "التأخير قبل رسم أيقونة التفريغ (بالمللي ثانية)"
+  },
+  "popup_discard_tab": {
+    "message": "تفريغ علامة التبويب"
+  },
+  "popup_discard_tree": {
+    "message": "تفريغ مجموعة علامات التبويب"
+  },
+  "popup_discard_tabs": {
+    "message": "تفريغ جميع علامات التبويب الأخرى"
+  },
+  "popup_discard_window": {
+    "message": "تفريغ علامات التبويب الأخرى في هذه النافذة"
+  },
+  "popup_discard_rights": {
+    "message": "تفريغ علامات التبويب على اليمين"
+  },
+  "popup_discard_lefts": {
+    "message": "تفريغ علامات التبويب على اليسار"
+  },
+  "popup_discard_other_windows": {
+    "message": "تفريغ علامات التبويب في النوافذ الأخرى"
+  },
+  "popup_move_previous": {
+    "message": "علامة التبويب اليسرى"
+  },
+  "popup_close": {
+    "message": "إغلاق علامة التبويب"
+  },
+  "popup_move_next": {
+    "message": "علامة التبويب اليمنى"
+  },
+  "popup_whitelist_desc": {
+    "message": "الاحتفاظ بعلامات التبويب لهذا الموقع"
+  },
+  "popup_whitelist_always": {
+    "message": "دائمًا"
+  },
+  "popup_whitelist_always_title": {
+    "message": "انقر لإضافة اسم المضيف إلى قائمة الاستثناءات. Shift + نقرة لإضافة الرابط بالضبط إلى قائمة الاستثناءات"
+  },
+  "popup_whitelist_session": {
+    "message": "الجلسة"
+  },
+  "popup_allowed": {
+    "message": "الاحتفاظ بعلامة التبويب هذه لهذه الجلسة"
+  },
+  "popup_open_options": {
+    "message": "الخيارات"
+  },
+  "popup_release": {
+    "message": "إلغاء التفريغ. لتجاوز المحتوى المخزّن مؤقتًا استخدم Shift + نقرة"
+  },
+  "popup_shift_hint": {
+    "message": "استخدم مفتاح Shift لتجاهل الاستثناءات"
+  },
+  "bg_no_active_tab": {
+    "message": "لا توجد علامة تبويب نشطة"
+  },
+  "bg_msg_1": {
+    "message": "التفريغ التلقائي معطّل لعلامة التبويب هذه"
+  },
+  "menu_discard_tab": {
+    "message": "تفريغ علامة التبويب"
+  },
+  "menu_discard_tree": {
+    "message": "تفريغ مجموعة علامات التبويب"
+  },
+  "menu_discard_menu": {
+    "message": "تفريغ علامات التبويب في هذه النافذة"
+  },
+  "menu_discard_tabs": {
+    "message": "تفريغ جميع علامات التبويب الأخرى"
+  },
+  "menu_discard_rights": {
+    "message": "تفريغ علامات التبويب على اليمين"
+  },
+  "menu_discard_lefts": {
+    "message": "تفريغ علامات التبويب على اليسار"
+  },
+  "menu_discard_window": {
+    "message": "تفريغ علامات التبويب الأخرى"
+  },
+  "menu_discard_other_windows": {
+    "message": "تفريغ علامات التبويب في النوافذ الأخرى"
+  },
+  "menu_whitelist_domain": {
+    "message": "الاحتفاظ دائمًا بعلامات التبويب لهذا الموقع"
+  },
+  "menu_open_tab_then_discard": {
+    "message": "فتح في علامة تبويب جديدة مفرَّغة"
+  },
+  "menu_move_previous": {
+    "message": "الانتقال إلى علامة التبويب اليسرى"
+  },
+  "menu_move_next": {
+    "message": "الانتقال إلى علامة التبويب اليمنى"
+  },
+  "menu_close": {
+    "message": "إغلاق علامة التبويب"
+  },
+  "menu_msg1": {
+    "message": "أُضيف إلى القائمة البيضاء الدائمة"
+  },
+  "menu_msg4": {
+    "message": "أُضيف إلى القائمة البيضاء للجلسة"
+  },
+  "menu_msg2": {
+    "message": "البروتوكول غير مدعوم"
+  },
+  "menu_msg3": {
+    "message": "لا يمكن تفريغ علامة التبويب وهي نشطة"
+  },
+  "cmd_discard_tab": {
+    "message": "تفريغ علامة التبويب"
+  },
+  "cmd_discard_tree": {
+    "message": "تفريغ مجموعة علامات التبويب"
+  },
+  "cmd_discard_tabs": {
+    "message": "تفريغ جميع علامات التبويب الأخرى"
+  },
+  "cmd_discard_window": {
+    "message": "تفريغ علامات التبويب الأخرى في هذه النافذة"
+  },
+  "cmd_discard_other_windows": {
+    "message": "تفريغ علامات التبويب في النوافذ الأخرى"
+  },
+  "cmd_whitelist_domain": {
+    "message": "الاحتفاظ دائمًا بعلامات التبويب لهذا الموقع"
+  },
+  "cmd_move_previous": {
+    "message": "الانتقال إلى علامة التبويب اليسرى"
+  },
+  "cmd_move_next": {
+    "message": "الانتقال إلى علامة التبويب اليمنى"
+  },
+  "cmd_close": {
+    "message": "إغلاق علامة التبويب"
+  },
+  "blank_msg": {
+    "message": "تم تفريغ جميع علامات التبويب في هذه النافذة! انقر في أي مكان لإغلاق علامة التبويب هذه."
+  }
+}
