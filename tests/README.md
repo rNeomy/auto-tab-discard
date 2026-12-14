@@ -1,9 +1,10 @@
-# Media inactivity regression tests
+# Regression tests
 
 Run with Node.js 18 or newer:
 
 ```sh
-node --test tests/media-inactivity.test.cjs
+node --test tests/
 ```
 
-The tests execute the real v3 content scripts and inactivity module in controlled browser/clock fixtures. They verify the stop-to-discard interval and option interactions; they do not emulate native Firefox picture-in-picture. Live Firefox/Zen verification is required for that event path.
+- `media-inactivity.test.cjs` executes the real v3 content scripts and inactivity module in controlled browser/clock fixtures. It verifies the stop-to-discard interval and option interactions; it does not emulate native Firefox picture-in-picture. Live Firefox/Zen verification is required for that event path.
+- `whitelist-match.test.cjs` executes the real v3 `match()` helper and the vendored tldjs build in a sandbox. It verifies whitelist matching (hostname and `re:` rules, #485) and the popup's conversion of hostnames to registrable domains.

@@ -3,6 +3,7 @@ import {storage, prefs} from './core/prefs.mjs';
 import {navigate} from './core/navigate.mjs';
 import {discard, inprogress} from './core/discard.mjs';
 import {query, notify, match, icon} from './core/utils.mjs';
+import {domain} from './core/tld.mjs';
 import {starters} from './core/startup.mjs';
 import {interrupts} from './plugins/loader.mjs';
 
@@ -330,7 +331,10 @@ import {interrupts} from './plugins/loader.mjs';
             rule = 're:^' + tab.url.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&') + '$';
           }
           else {
-            rule = hostname;
+            // store the registrable domain so that the rule covers the whole
+            // site; a manually added subdomain only matches its own host and
+            // subdomains. https://github.com/rNeomy/auto-tab-discard/issues/485
+            rule = domain(hostname) || hostname;
           }
 
           if (checked === false) {

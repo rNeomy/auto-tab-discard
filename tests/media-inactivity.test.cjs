@@ -67,6 +67,7 @@ function fixture(preferences = {}) {
       key === 'url' || tab[key] === value)),
     starters: [], interrupts: {'before-action': async () => {}},
     chrome: {alarms: {create: noop, clear: noop, onAlarm: event}, idle: {onStateChanged: event},
+      commands: {onCommand: event},
       storage: {onChanged: event}, scripting: {executeScript: async ({target}) =>
         pages.get(target.tabId).map(page => ({result: page.metadata()}))}}});
   vm.runInContext(mode, background);

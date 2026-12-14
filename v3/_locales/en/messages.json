@@ -9,7 +9,7 @@
     "message": "Comma-separated list of hostnames"
   },
   "options_list_domain": {
-    "message": "Comma-separated list of domains"
+    "message": "Comma-separated list of hostnames"
   },
   "options_list_trash": {
     "message": "Comma-separated list of hostnames, leave blank for all"
@@ -27,7 +27,7 @@
     "message": "Maximum number of tabs to check for discarding per single automatic discarding request "
   },
   "options_url_based": {
-    "message": "Only discard the following inactive domains or regular expression rules"
+    "message": "Only discard the following inactive hostnames or regular expression rules"
   },
   "options_url_based_tooltip": {
     "message": "Example:<ul><li><code>example.com</code></li><li><code>re:^https://subdomain[ab]\\.example\\.com/&#36; </code></li></ul>"
@@ -123,10 +123,10 @@
     "message": "Comma-separated list of allowed extension IDs"
   },
   "options_whitelist": {
-    "message": "Tabs whose domain or regular expression rules match the following are not being discarded:"
+    "message": "Tabs whose hostname or regular expression rules match the following are not being discarded:"
   },
   "options_whitelist_tooltip": {
-    "message": "A domain also covers its subdomains (e.g. example.com also covers www.example.com).<br>It is recommended to use the popup interface to modify this list. Use the \"Shift\" key while appending a rule from the popup interface to generate a regular expression rule.<br><br>Example:<ul><li><code>example.com</code></li><li><code>re:^https://subdomain[ab]\\.example\\.com/&#36; </code></li></ul>"
+    "message": "An entry matches its hostname and all of its subdomains (e.g. example.com also covers www.example.com), but not sibling subdomains (e.g. messages.google.com does not cover mail.google.com). Entries added from the popup or the tab context menu are stored as the site's domain (e.g. messages.google.com is stored as google.com) so that they cover the whole site.<br>It is recommended to use the popup interface to modify this list. Use the \"Shift\" key while appending a rule from the popup interface to generate a regular expression rule.<br><br>Example:<ul><li><code>example.com</code></li><li><code>re:^https://subdomain[ab]\\.example\\.com/&#36; </code></li></ul>"
   },
   "options_left_click": {
     "message": "Toolbar left-click action"
