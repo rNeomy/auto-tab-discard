@@ -45,13 +45,39 @@ const observe = () => {
   });
 };
 
+let ready = false;
+let enabled = false;
+let pending = false;
+
+const onActivated = () => {
+  if (!ready) {
+    pending = true;
+    return;
+  }
+  if (!enabled) {
+    return;
+  }
+  observe();
+};
+
+// Register synchronously so Firefox can wake the non-persistent background page
+// for this event; `enable()` runs after the asynchronous preference read.
+chrome.tabs.onActivated.addListener(onActivated);
+
 function enable() {
   log('force.enable is called');
-  chrome.tabs.onActivated.addListener(observe);
+  ready = true;
+  enabled = true;
+  if (pending) {
+    pending = false;
+    observe();
+  }
 }
 function disable() {
   log('force.disable is called');
-  chrome.tabs.onActivated.removeListener(observe);
+  ready = true;
+  enabled = false;
+  pending = false;
 }
 
 export default {

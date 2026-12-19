@@ -45,13 +45,11 @@ const ready = storage({
 }).then(prefs => {
   startup.enable();
 
-  if (prefs['./plugins/focus/core.js']) {
-    try {
-      focus.enable();
-    }
-    catch (e) {
-      console.error('Failed to load plugin', e);
-    }
+  try {
+    focus[prefs['./plugins/focus/core.js'] ? 'enable' : 'disable']();
+  }
+  catch (e) {
+    console.error('Failed to load plugin', e);
   }
   if (prefs['./plugins/trash/core.js']) {
     try {
@@ -61,29 +59,23 @@ const ready = storage({
       console.error('Failed to load plugin', e);
     }
   }
-  if (prefs['./plugins/force/core.js']) {
-    try {
-      force.enable();
-    }
-    catch (e) {
-      console.error('Failed to load plugin', e);
-    }
+  try {
+    force[prefs['./plugins/force/core.js'] ? 'enable' : 'disable']();
   }
-  if (prefs['./plugins/next/core.js']) {
-    try {
-      next.enable();
-    }
-    catch (e) {
-      console.error('Failed to load plugin', e);
-    }
+  catch (e) {
+    console.error('Failed to load plugin', e);
   }
-  if (prefs['./plugins/previous/core.js']) {
-    try {
-      previous.enable();
-    }
-    catch (e) {
-      console.error('Failed to load plugin', e);
-    }
+  try {
+    next[prefs['./plugins/next/core.js'] ? 'enable' : 'disable']();
+  }
+  catch (e) {
+    console.error('Failed to load plugin', e);
+  }
+  try {
+    previous[prefs['./plugins/previous/core.js'] ? 'enable' : 'disable']();
+  }
+  catch (e) {
+    console.error('Failed to load plugin', e);
   }
   if (prefs['./plugins/blank/core.js']) {
     try {
