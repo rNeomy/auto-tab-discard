@@ -91,13 +91,32 @@ const run = tab => {
   chrome.tabs.onRemoved.addListener(remove);
 };
 
+let enabled = false;
+let ready = false;
+const pendingTabs = [];
+const pendingWindows = [];
+
 const observe = {
   tab: tab => {
-    if (tab.active === false) {
-      run(tab);
+    if (!ready) {
+      if (tab.active === false) {
+        pendingTabs.push(tab);
+      }
+      return;
     }
+    if (!enabled || tab.active !== false) {
+      return;
+    }
+    run(tab);
   },
   window: win => {
+    if (!ready) {
+      pendingWindows.push(win);
+      return;
+    }
+    if (!enabled) {
+      return;
+    }
     setTimeout(() => chrome.tabs.query({
       windowId: win.id,
       active: false
@@ -105,10 +124,21 @@ const observe = {
   }
 };
 
+// Register synchronously so Firefox can wake the non-persistent background page
+// for these events; `enable()` runs after the asynchronous preference read.
+chrome.tabs.onCreated.addListener(observe.tab);
+chrome.windows.onCreated.addListener(observe.window);
+
 function enable() {
   log('create.enable is called');
-  chrome.tabs.onCreated.addListener(observe.tab);
-  chrome.windows.onCreated.addListener(observe.window);
+  ready = true;
+  enabled = true;
+  for (const tab of pendingTabs.splice(0)) {
+    observe.tab(tab);
+  }
+  for (const win of pendingWindows.splice(0)) {
+    observe.window(win);
+  }
   query({
     url: '*://*/*',
     status: 'loading',
@@ -117,8 +147,10 @@ function enable() {
 }
 function disable() {
   log('create.disable is called');
-  chrome.tabs.onCreated.removeListener(observe.tab);
-  chrome.windows.onCreated.removeListener(observe.window);
+  ready = true;
+  enabled = false;
+  pendingTabs.length = 0;
+  pendingWindows.length = 0;
 }
 
 export default {

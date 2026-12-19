@@ -93,13 +93,11 @@ const ready = storage({
       console.error('Failed to load plugin', e);
     }
   }
-  if (prefs['./plugins/new/core.js']) {
-    try {
-      create.enable();
-    }
-    catch (e) {
-      console.error('Failed to load plugin', e);
-    }
+  try {
+    create[prefs['./plugins/new/core.js'] ? 'enable' : 'disable']();
+  }
+  catch (e) {
+    console.error('Failed to load plugin', e);
   }
   if (prefs['./plugins/unloaded/core.js']) {
     try {
