@@ -478,10 +478,13 @@ import {interrupts} from './plugins/loader.mjs';
       menuItemId === 'auto-discardable' || menuItemId === 'allow-discardable' || menuItemId === 'toggle-allowed'
     ) {
       // must work on all selected tabs; a right-clicked tab outside the selection is the only target
-      const tabs = tab && tab.highlighted === false ? [tab] : await query({
-        currentWindow: true,
-        highlighted: true
-      });
+      // scope selected tabs to the right-clicked tab's window when available; popup and action
+      // calls without a tab fall back to the current window
+      const tabs = tab && tab.highlighted === false
+        ? [tab]
+        : await query(Number.isInteger(tab?.windowId)
+          ? {windowId: tab.windowId, highlighted: true}
+          : {currentWindow: true, highlighted: true});
 
       // when called from page context menu, there is no value
       let autoDiscardable;
