@@ -477,8 +477,8 @@ import {interrupts} from './plugins/loader.mjs';
     else if (
       menuItemId === 'auto-discardable' || menuItemId === 'allow-discardable' || menuItemId === 'toggle-allowed'
     ) {
-      // must work on all selected tabs
-      const tabs = await query({
+      // must work on all selected tabs; a right-clicked tab outside the selection is the only target
+      const tabs = tab && tab.highlighted === false ? [tab] : await query({
         currentWindow: true,
         highlighted: true
       });
