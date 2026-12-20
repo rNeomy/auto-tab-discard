@@ -12,7 +12,7 @@
         "description": ""
     },
     "options_list_domain": {
-        "message": "Kommagescheiden lijst van domeinen",
+        "message": "Kommagescheiden lijst van hostnamen",
         "description": ""
     },
     "options_list_trash": {
@@ -36,7 +36,7 @@
         "description": ""
     },
     "options_url_based": {
-        "message": "Alleen de volgende inactieve domeinen of reguliere-expressieregels deactiveren",
+        "message": "Alleen de volgende inactieve hostnamen of reguliere-expressieregels deactiveren",
         "description": ""
     },
     "options_url_based_tooltip": {
@@ -164,11 +164,11 @@
         "description": ""
     },
     "options_whitelist": {
-        "message": "Tabbladen waarvan het domein of reguliere-expressieregels aan het volgende voldoen worden niet gedeactiveerd:",
+        "message": "Tabbladen waarvan de hostnaam of reguliere-expressieregels aan het volgende voldoen, worden niet gedeactiveerd:",
         "description": ""
     },
     "options_whitelist_tooltip": {
-        "message": "Een domein omvat ook de subdomeinen ervan (bv. example.com omvat ook www.example.com).<br>Het wordt aanbevolen de pop-upinterface te gebruiken om deze lijst aan te passen. Gebruik de toets ‘Shift’ tijdens het toevoegen van een regel vanuit de pop-upinterface om een reguliere-expressieregel te genereren.<br><br>Voorbeeld:<ul><li><code>example.com</code></li><li><code>re:^https://subdomein[ab]\\.example\\.com/&#36; </code></li></ul>",
+        "message": "Een vermelding komt overeen met de hostnaam en alle subdomeinen ervan (bv. example.com omvat ook www.example.com), maar geen subdomeinen van hetzelfde niveau (bv. messages.google.com omvat niet mail.google.com). Vermeldingen die vanuit het pop-upmenu of het tabblad-contextmenu zijn toegevoegd, worden bewaard als het domein van de website (bv. messages.google.com wordt bewaard als google.com, zodat deze de hele website omvatten.<br>Het wordt aanbevolen de pop-upinterface te gebruiken om deze lijst aan te passen. Gebruik de toets ‘Shift’ tijdens het toevoegen van een regel vanuit de pop-upinterface om een reguliere-expressieregel te genereren.<br><br>Voorbeeld:<ul><li><code>example.com</code></li><li><code>re:^https://subdomein[ab]\\.example\\.com/&#36; </code></li></ul>",
         "description": ""
     },
     "options_left_click": {
