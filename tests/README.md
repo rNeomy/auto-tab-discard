@@ -9,3 +9,4 @@ node --test tests/
 - `media-inactivity.test.cjs` executes the real v3 content scripts and inactivity module in controlled browser/clock fixtures. It verifies the stop-to-discard interval and option interactions; it does not emulate native Firefox picture-in-picture. Live Firefox/Zen verification is required for that event path.
 - `whitelist-match.test.cjs` executes the real v3 `match()` helper and the vendored tldjs build in a sandbox. It verifies whitelist matching (hostname and `re:` rules, #485) and the popup's conversion of hostnames to registrable domains.
 - `keep-tabs-menu.test.cjs` runs the real v3 context-menu handler with mocked tab APIs. It verifies which tabs the Keep Tabs menu items change (#454).
+- `discard-scope.test.cjs` runs the real v3 context-menu handler together with the real inactivity module. It verifies which tabs the discard menu items reach, also when there is no tab left to discard (#311).

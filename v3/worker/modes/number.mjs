@@ -29,7 +29,7 @@ number.install = period => {
 number.remove = () => {
   chrome.alarms.clear('number.check');
 };
-// filterTabsFrom is a list of tab that if provided, discarding only happens on them
+// filterTabsFrom is a list of tab that if provided, discarding only happens on them (an empty list matches no tab)
 // ops is the preference object overwrite
 number.check = async (filterTabsFrom, ops = {}, reason) => {
   if (typeof interrupts !== 'undefined') {
@@ -163,7 +163,7 @@ number.check = async (filterTabsFrom, ops = {}, reason) => {
       });
     }
   }
-  if (filterTabsFrom && filterTabsFrom.length) {
+  if (filterTabsFrom) {
     const ids = filterTabsFrom.map(t => t.id);
     tbs = tbs.filter(tb => ids.includes(tb.id));
   }
