@@ -5,7 +5,7 @@ import {starters} from '../core/startup.mjs';
 import {interrupts} from '../plugins/loader.mjs';
 
 const number = {
-  IGNORE: { // ignore defaults
+  IGNORE: Object.freeze({ // ignore defaults
     'idle': false,
     'battery': false,
     'online': false,
@@ -13,7 +13,7 @@ const number = {
     'period': 0,
     'max.single.discard': Infinity,
     'ignore.meta.data': true
-  }
+  })
 };
 const pluginFilters = {}; // this object adds custom filters to the number-based discarding
 

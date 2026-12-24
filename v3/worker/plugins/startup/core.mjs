@@ -31,10 +31,8 @@ const observe = async () => {
       // discard loaded tabs
       log('startup plug-in', 'number of tabs that can be discarded on startup', tbs.length);
 
-      const opts = number.IGNORE;
-      delete opts.number;
       // discard all loaded tabs immediately
-      number.check(tbs.filter(t => t.status !== 'unloaded'), opts, 'startup-plugin/1');
+      number.check(tbs.filter(t => t.status !== 'unloaded'), number.IGNORE, 'startup-plugin/1');
       // observe unloaded tab activities
       // there are tabs that cannot yet get discarded
       const rst = tbs.filter(t => t.status === 'unloaded');
@@ -42,7 +40,7 @@ const observe = async () => {
         const observe = (id, info, tab) => {
           if (info.status === 'complete') {
             if (rst.some(t => t.id === id)) {
-              number.check([tab], opts, 'startup-plugin/2');
+              number.check([tab], number.IGNORE, 'startup-plugin/2');
             }
           }
         };
