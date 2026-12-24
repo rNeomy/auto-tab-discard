@@ -359,7 +359,7 @@ import {interrupts} from './plugins/loader.mjs';
           }
           whitelist = whitelist.filter((h, i, l) => l.indexOf(h) === i);
 
-          const check = () => number.check([], {
+          const check = () => number.check(undefined, {
             'exclude-active': false,
             'icon-update': true
           }, 'menu/1');
