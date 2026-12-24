@@ -29,7 +29,7 @@ number.install = period => {
 number.remove = () => {
   chrome.alarms.clear('number.check');
 };
-// filterTabsFrom is a list of tab that if provided, discarding only happens on them (an empty list matches no tab)
+// filterTabsFrom is a list of tabs that if provided, discarding only happens on them (undefined checks all tabs, an empty list matches no tab)
 // ops is the preference object overwrite
 number.check = async (filterTabsFrom, ops = {}, reason) => {
   if (typeof interrupts !== 'undefined') {
@@ -108,6 +108,12 @@ number.check = async (filterTabsFrom, ops = {}, reason) => {
   }
   let tbs = await query(options);
 
+  // scope first so an empty filter returns early and out-of-scope tabs are not touched
+  if (filterTabsFrom) {
+    const ids = filterTabsFrom.map(t => t.id);
+    tbs = tbs.filter(tb => ids.includes(tb.id));
+  }
+
   // remove tabs based on custom filters
   for (const {prepare, check} of Object.values(pluginFilters)) {
     await prepare();
@@ -163,11 +169,6 @@ number.check = async (filterTabsFrom, ops = {}, reason) => {
       });
     }
   }
-  if (filterTabsFrom) {
-    const ids = filterTabsFrom.map(t => t.id);
-    tbs = tbs.filter(tb => ids.includes(tb.id));
-  }
-
   // do not discard if number of tabs is smaller than required (if icon-update is false)
   if (prefs['icon-update'] === false) {
     if (tbs.length + exceptionCount <= prefs.number) {

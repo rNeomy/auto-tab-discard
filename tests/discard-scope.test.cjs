@@ -19,6 +19,7 @@ function fixture(changes = {}, preferences = {}) {
     autoDiscardable: true, url: `https://${tab.id}.example/`, ...tab, ...changes[tab.id]}));
   const discarded = [];
   const reset = [];
+  const disabled = [];
   const noop = () => {};
   const listener = {addListener: noop};
   let clicked;
@@ -35,7 +36,7 @@ function fixture(changes = {}, preferences = {}) {
     inprogress: new Set(),
     notify: noop,
     match: (list, hostname) => list.includes(hostname),
-    icon: {reset: tab => reset.push(tab.id), disabled: noop},
+    icon: {reset: tab => reset.push(tab.id), disabled: tab => disabled.push(tab.id)},
     domain: hostname => hostname,
     starters: [],
     interrupts: {
@@ -80,10 +81,16 @@ function fixture(changes = {}, preferences = {}) {
   return {
     discarded,
     reset,
+    disabled,
+    number: context.number,
     async click(menuItemId, info) {
       await clicked({menuItemId, ...info}, tabs.find(tab => tab.id === 2));
       await new Promise(resolve => setImmediate(resolve));
       await checked;
+    },
+    async check(filterTabsFrom, ops) {
+      await context.number.check(filterTabsFrom, ops);
+      await new Promise(resolve => setImmediate(resolve));
     }
   };
 }
@@ -116,4 +123,21 @@ test('taking a site off the whitelist resets the icon of its tab', {timeout: 200
   const {click, reset} = fixture({}, {whitelist: ['2.example']});
   await click('whitelist-domain', {checked: false});
   assert.ok(reset.includes(2));
+});
+
+test('no tab filter checks every inactive tab, an empty filter checks none', {timeout: 2000}, async () => {
+  const unscoped = fixture();
+  await unscoped.check(undefined, {...unscoped.number.IGNORE});
+  assert.deepEqual(unscoped.discarded, [1, 3, 5]);
+
+  const empty = fixture();
+  await empty.check([], {...empty.number.IGNORE});
+  assert.deepEqual(empty.discarded, []);
+});
+
+test('a scoped check does not touch the icon of tabs outside its scope', {timeout: 2000}, async () => {
+  const {click, discarded, disabled} = fixture({}, {whitelist: ['1.example']});
+  await click('discard-rights');
+  assert.deepEqual(discarded, [3]);
+  assert.ok(disabled.includes(1) === false, 'whitelisted tab outside the scope was disabled');
 });
