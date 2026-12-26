@@ -56,6 +56,19 @@ const storage = (prefs, type = 'managed') => new Promise(resolve => {
   }
 });
 
+// the browser suspends the background script when it is idle, and "prefs" is back to the
+// default values when it wakes up without any startup event. Read the stored values on each run
+// keys updated by onChanged while the initial read is in flight must not be overwritten
+// by the stale snapshot
+const changed = new Set();
+const load = storage(prefs).then(ps => {
+  for (const [k, v] of Object.entries(ps)) {
+    if (!changed.has(k)) {
+      prefs[k] = v;
+    }
+  }
+});
+
 // monitor changes
 {
   const cache = {};
@@ -65,6 +78,7 @@ const storage = (prefs, type = 'managed') => new Promise(resolve => {
   };
   chrome.storage.onChanged.addListener(ps => {
     for (const k of Object.keys(ps)) {
+      changed.add(k);
       prefs[k] = ps[k].newValue;
     }
 
@@ -79,5 +93,6 @@ const storage = (prefs, type = 'managed') => new Promise(resolve => {
 
 export {
   prefs,
-  storage
+  storage,
+  load
 };

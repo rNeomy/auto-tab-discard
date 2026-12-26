@@ -7,7 +7,17 @@ const vm = require('node:vm');
 const read = file => fs.readFileSync(path.join(__dirname, '../v3/worker', file), 'utf8')
   .replace(/^import .*;$/gm, '').replace(/^export \{[^}]*\};$/gm, '');
 
-const settle = () => new Promise(resolve => setTimeout(resolve, 10));
+// wait for an async condition instead of a fixed timeout so the tests do not
+// depend on how busy the machine is when the whole suite runs in parallel
+const waitFor = async (check, timeout = 1000) => {
+  const start = Date.now();
+  while (!check()) {
+    if (Date.now() - start > timeout) {
+      throw new Error('timed out waiting for condition');
+    }
+    await new Promise(resolve => setTimeout(resolve, 1));
+  }
+};
 
 // loads the background script. No startup event is fired unless asked for,
 // like when the browser wakes up a suspended background script
@@ -61,12 +71,12 @@ async function wake(stored, startup = false) {
     menus,
     logs,
     log: (...args) => vm.runInContext('log', sandbox)(...args),
+    load: () => vm.runInContext('load', sandbox),
     // the user changes an option on the options page
     async save(ps) {
       Object.assign(stored, ps);
       const changes = Object.fromEntries(Object.entries(ps).map(([key, newValue]) => [key, {newValue}]));
       changed.forEach(fn => fn(changes));
-      await settle();
     }
   };
 }
@@ -74,6 +84,7 @@ async function wake(stored, startup = false) {
 test('rebuilding the menu after a wake-up keeps the items that are turned off', async () => {
   const worker = await wake({'link.context': false, 'tab.context': false});
   await worker.save({'page.context': true});
+  await waitFor(() => worker.menus['open-tab-then-discard']);
 
   assert.equal(worker.menus['open-tab-then-discard'].visible, false);
   assert.deepEqual(worker.menus['discard-tab'].contexts, ['action', 'page']);
@@ -81,7 +92,7 @@ test('rebuilding the menu after a wake-up keeps the items that are turned off', 
 
 test('the menu uses the stored options on browser startup', async () => {
   const worker = await wake({'link.context': false, 'page.context': true}, true);
-  await settle();
+  await waitFor(() => worker.menus['open-tab-then-discard']);
 
   assert.equal(worker.menus['open-tab-then-discard'].visible, false);
   assert.deepEqual(worker.menus['discard-tab'].contexts, ['action', 'tab', 'page']);
@@ -89,16 +100,17 @@ test('the menu uses the stored options on browser startup', async () => {
 
 test('logging stays on after a wake-up', async () => {
   const worker = await wake({'log': true});
-  await settle();
+  // log from the wake-up event itself, before the saved options are loaded
   worker.log('number.check is called');
+  await worker.load();
 
   assert.deepEqual(worker.logs, ['number.check is called']);
 });
 
 test('logging is off by default', async () => {
   const worker = await wake({});
-  await settle();
   worker.log('number.check is called');
+  await worker.load();
 
   assert.deepEqual(worker.logs, []);
 });

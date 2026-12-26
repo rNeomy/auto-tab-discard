@@ -1,6 +1,26 @@
-import {prefs} from './prefs.mjs';
+import {prefs, load} from './prefs.mjs';
 
-const log = (...args) => prefs.log && console.log((new Date()).toLocaleTimeString(), ...args);
+// buffer log calls until the stored options are loaded so that the event
+// that wakes the background script is logged as well
+let logReady = false;
+let pendingLogs = [];
+const writeLog = (time, args) => prefs.log && console.log(time, ...args);
+load.then(() => {
+  logReady = true;
+  for (const [time, args] of pendingLogs) {
+    writeLog(time, args);
+  }
+  pendingLogs = [];
+});
+const log = (...args) => {
+  const time = (new Date()).toLocaleTimeString();
+  if (logReady) {
+    writeLog(time, args);
+  }
+  else {
+    pendingLogs.push([time, args]);
+  }
+};
 
 const notify = e => chrome.notifications.create({
   title: chrome.runtime.getManifest().name,

@@ -8,7 +8,7 @@ const read = file => fs.readFileSync(path.join(__dirname, '../v3', file), 'utf8'
 
 // The UMD tldjs bundle assigns itself to window/self; expose it as
 // globalThis.tldjs the same way the ES module import does in the browser
-const sandbox = {console, prefs: {log: false}};
+const sandbox = {console, prefs: {log: false}, load: Promise.resolve()};
 sandbox.window = sandbox;
 sandbox.self = sandbox;
 const ctx = vm.createContext(sandbox);

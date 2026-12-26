@@ -1,10 +1,10 @@
 import {number} from './modes/number.mjs';
-import {storage, prefs} from './core/prefs.mjs';
+import {storage, prefs, load} from './core/prefs.mjs';
 import {navigate} from './core/navigate.mjs';
 import {discard, inprogress} from './core/discard.mjs';
 import {query, notify, match, icon} from './core/utils.mjs';
 import {domain} from './core/tld.mjs';
-import {starters, load} from './core/startup.mjs';
+import {starters} from './core/startup.mjs';
 import {interrupts} from './plugins/loader.mjs';
 
 // Context Menu
