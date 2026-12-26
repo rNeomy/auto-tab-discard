@@ -4,7 +4,7 @@ import {navigate} from './core/navigate.mjs';
 import {discard, inprogress} from './core/discard.mjs';
 import {query, notify, match, icon} from './core/utils.mjs';
 import {domain} from './core/tld.mjs';
-import {starters} from './core/startup.mjs';
+import {starters, load} from './core/startup.mjs';
 import {interrupts} from './plugins/loader.mjs';
 
 // Context Menu
@@ -14,6 +14,8 @@ import {interrupts} from './plugins/loader.mjs';
       return;
     }
     buildMenu.busy = true;
+
+    await load;
 
     const visibilityPrefs = await storage({
       'menu.discard-tab': true,

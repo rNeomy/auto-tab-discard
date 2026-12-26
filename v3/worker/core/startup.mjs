@@ -11,11 +11,12 @@ const starters = {
   }
 };
 
-{
-  // preference are only up-to-date on the first run. For all other needs call storage().then()
-  const once = () => storage(prefs).then(ps => {
-    Object.assign(prefs, ps);
+// the browser suspends the background script when it is idle, and "prefs" is back to the
+// default values when it wakes up without any startup event. Read the stored values on each run
+const load = storage(prefs).then(ps => Object.assign(prefs, ps));
 
+{
+  const once = () => load.then(() => {
     starters.ready = true;
     starters.cache.forEach(c => c());
     starters.cache.length = 0;
@@ -25,4 +26,4 @@ const starters = {
   chrome.runtime.onInstalled.addListener(once);
 }
 
-export {starters};
+export {starters, load};
