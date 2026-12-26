@@ -1,4 +1,7 @@
 {
+    "options_pressure_source": {
+        "message": "ID einer vertrauenswürdigen Erweiterung für Speicherdruck (optional). Nur ihre Signale starten die automatische Prüfung. Die Mindestdauer für Inaktivität gilt weiterhin. Leer lassen für die zeitgesteuerte Prüfung."
+    },
     "app_description": {
         "message": "Erhöhe die Browsergeschwindigkeit und reduziere die Speicherauslastung, falls mehrere Tabs geöffnet sind.",
         "description": ""

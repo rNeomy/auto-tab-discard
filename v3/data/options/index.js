@@ -87,6 +87,7 @@ const restore = () => storage({
   'log': false,
   'external-discard': 'reject-all',
   'external-allow': [],
+  'pressure-source': '',
   'whitelist': [],
   'whitelist-url': [],
   'mode': 'time-based',
@@ -199,6 +200,7 @@ const restore = () => storage({
     externalDiscard.value = 'reject-all';
   }
   const externalAllow = prefs['external-allow'];
+  document.getElementById('pressure-source').value = prefs['pressure-source'];
   document.getElementById('external-allow').value = Array.isArray(externalAllow) ? externalAllow.join(', ') : '';
   document.getElementById('whitelist').value = prefs.whitelist.join(', ');
   document.getElementById('whitelist-url').value = prefs['whitelist-url'].join(', ');
@@ -324,6 +326,7 @@ document.getElementById('save').addEventListener('click', () => {
     'link.context': document.getElementById('link.context').checked,
     'log': document.getElementById('log').checked,
     'external-discard': document.getElementById('external-discard').value,
+    'pressure-source': document.getElementById('pressure-source').value.trim(),
     'external-allow': [...new Set(document.getElementById('external-allow').value
       .split(/[,\n]/).map(id => id.trim()).filter(Boolean))],
     'faqs': document.getElementById('faqs').checked,

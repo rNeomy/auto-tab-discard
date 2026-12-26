@@ -23,6 +23,7 @@ function fixture(settings = {}) {
   const listener = {addListener: noop};
   const storage = Object.assign(defaults => Promise.resolve({...defaults, ...settings}), {on: noop});
   const sandbox = {
+    number: {pressure: async (id, level) => id === extension && level === 'warning'},
     navigator: {webdriver: true},
     log: noop,
     prefs: {},
@@ -47,6 +48,16 @@ function fixture(settings = {}) {
   });
   return {send, queried, discarded};
 }
+
+test('pressure accepts only extension signals and never forwards tab selectors', async () => {
+  const {send, queried, discarded} = fixture();
+  const signal = {method: 'memory-pressure', level: 'warning', forced: true, query: {active: true}};
+  assert.equal(await send(signal), true);
+  assert.equal(await send(signal, {id: extension, tab: {id: 5}}), undefined);
+  assert.equal(await send({...signal, level: 'normal'}), undefined);
+  assert.deepEqual(queried, []);
+  assert.deepEqual(discarded, []);
+});
 
 test('a listed extension can discard a tab by position', {timeout: 2000}, async () => {
   const {send, discarded} = fixture({'external-discard': 'allow-list', 'external-allow': [extension]});
