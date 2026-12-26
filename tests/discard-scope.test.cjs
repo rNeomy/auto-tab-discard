@@ -16,7 +16,7 @@ function fixture(changes = {}, preferences = {}) {
     {id: 4, windowId: 2, index: 0, active: true},
     {id: 5, windowId: 2, index: 1}
   ].map(tab => ({active: false, discarded: false, highlighted: false, audible: false, status: 'complete',
-    autoDiscardable: true, url: `https://${tab.id}.example/`, ...tab, ...changes[tab.id]}));
+    autoDiscardable: true, pinned: false, url: `https://${tab.id}.example/`, ...tab, ...changes[tab.id]}));
   const discarded = [];
   const reset = [];
   const disabled = [];
@@ -48,6 +48,7 @@ function fixture(changes = {}, preferences = {}) {
       (currentWindow === undefined || (tab.windowId === 1) === currentWindow) &&
       Object.entries(rest).every(([key, value]) => tab[key] === value))),
     chrome: {
+      tabs: {get: async id => tabs.find(t => t.id === id)},
       alarms: {create: noop, clear: noop, onAlarm: listener},
       idle: {onStateChanged: listener},
       scripting: {executeScript: async () => [{result: {ready: true, time: 0}}]},
@@ -59,6 +60,7 @@ function fixture(changes = {}, preferences = {}) {
         onClicked: {addListener: fn => clicked = fn}
       },
       storage: {
+        session: {set: async values => Object.assign(preferences, values)},
         onChanged: listener,
         local: {set: (values, done) => {
           Object.assign(preferences, values);
@@ -83,6 +85,7 @@ function fixture(changes = {}, preferences = {}) {
     reset,
     disabled,
     number: context.number,
+    chrome: sandbox.chrome,
     async click(menuItemId, info) {
       await clicked({menuItemId, ...info}, tabs.find(tab => tab.id === 2));
       await new Promise(resolve => setImmediate(resolve));
@@ -96,6 +99,46 @@ function fixture(changes = {}, preferences = {}) {
 }
 
 const gone = {discarded: true};
+
+test('only the configured companion can trigger a bounded pressure check', async () => {
+  const settings = {'pressure-source': 'trusted', number: 0};
+  const {number, discarded} = fixture({}, settings);
+  assert.equal(await number.pressure('unknown', 'critical'), false);
+  await number.check(undefined, {}, 'number/1');
+  assert.deepEqual(discarded, []);
+  const replies = await Promise.all([number.pressure('trusted', 'warning'), number.pressure('trusted', 'warning')]);
+  assert.deepEqual(replies, [true, false]);
+  assert.deepEqual(discarded, [1]);
+  assert.equal(await fixture({}, settings).number.pressure('trusted', 'critical'), false);
+  for (const option of [{period: 0}, {tmp_disable: -1}, {'pressure-source': ''}]) {
+    const f = fixture({}, {'pressure-source': 'trusted', ...option});
+    assert.equal(await f.number.pressure('trusted', 'critical'), false);
+  }
+});
+
+test('pressure respects limits and rechecks the selected tabs', async () => {
+  const settings = {'pressure-source': 'trusted', number: 0};
+  for (const [limit, expected] of [[1, [1]], [10, [1, 3]]]) {
+    const f = fixture({}, {...settings, 'max.single.discard': limit});
+    await f.number.pressure('trusted', 'critical');
+    assert.deepEqual(f.discarded, expected);
+  }
+  const f = fixture({1: {pinned: true}, 3: {audible: true}}, {...settings});
+  f.chrome.tabs.get = async () => ({active: true});
+  await f.number.pressure('trusted', 'critical');
+  assert.deepEqual(f.discarded, []);
+});
+
+test('heap size cannot bypass form protection during pressure checks', async () => {
+  const f = fixture({3: {incognito: true}, 5: {autoDiscardable: false}}, {
+    'pressure-source': 'trusted', number: 0, 'memory-enabled': true, form: false
+  });
+  f.chrome.scripting.executeScript = async ({target}) => [
+    {result: {ready: true, time: 0, forms: target.tabId === 1, memory: 1e9}}
+  ];
+  await f.number.pressure('trusted', 'critical');
+  assert.deepEqual(f.discarded, []);
+});
 
 test('discard items only reach the tabs they name', {timeout: 2000}, async () => {
   for (const [item, expected] of [

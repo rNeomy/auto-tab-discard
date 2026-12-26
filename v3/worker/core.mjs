@@ -3,7 +3,7 @@ import {prefs, storage} from './core/prefs.mjs';
 import {starters} from './core/startup.mjs';
 import {discard} from './core/discard.mjs';
 import {navigate} from './core/navigate.mjs';
-import './modes/number.mjs';
+import {number} from './modes/number.mjs';
 import './menu.mjs';
 
 /*
@@ -23,7 +23,15 @@ import './menu.mjs';
 const privileged = ['url', 'title'];
 
 chrome.runtime.onMessageExternal.addListener((request, sender, response) => {
-  if (request.method !== 'discard') {
+  if (request?.method === 'memory-pressure') {
+    if (!sender.id || sender.tab || !['warning', 'critical'].includes(request.level)) {
+      return;
+    }
+    // The companion can signal pressure, never select tabs or override preferences.
+    number.pressure(sender.id, request.level).then(response, () => response(false));
+    return true;
+  }
+  if (request?.method !== 'discard') {
     return;
   }
 

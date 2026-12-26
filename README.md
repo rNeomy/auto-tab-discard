@@ -1,6 +1,23 @@
 # Auto Tab Discard
 A browser extension which uses the native tab discarding method (`chrome.tabs.discard`) to automatically reduce memory usage of inactive tabs. This extension is more efficient and should be less buggy compared to the alternatives extensions that use DOM replacement method.
 
+### Optional memory pressure signals
+
+To run inactivity checks only when a companion extension detects memory pressure, enter its extension ID in the memory pressure field in Options. Keep the inactivity period above zero. Clear the ID to resume scheduled checks. A missing companion means no scheduled inactivity checks. Manual commands and startup actions are unchanged.
+
+The companion's background script can send the following message to Auto Tab Discard. No native program or new permission is required by Auto Tab Discard itself.
+
+```js
+const accepted = await chrome.runtime.sendMessage(autoTabDiscardId, {
+  method: 'memory-pressure',
+  level: 'warning' // or 'critical'
+});
+```
+
+Send nothing at normal pressure. A warning requests at most one discard, critical pressure at most two, subject to the configured batch limit and minimum tab count. Checks are limited to one per minute. A true response means the check ran, even if no tab qualified. The sender receives no tab details and needs no access to the separate external discard API.
+
+These checks skip pinned, audible and private tabs and respect form protection even when the per-tab heap threshold is enabled.
+
 ### Preview
 
 [![IMAGE ALT TEXT HERE](https://img.youtube.com/vi/S0rHU38OnTE/0.jpg)](https://www.youtube.com/watch?v=S0rHU38OnTE)

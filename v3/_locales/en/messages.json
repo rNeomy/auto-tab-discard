@@ -1,4 +1,7 @@
 {
+  "options_pressure_source": {
+    "message": "Trusted memory pressure extension ID (optional). Replaces the inactivity timer with signals from this extension. The minimum inactivity time still applies. Leave blank to use the timer."
+  },
   "app_description": {
     "message": "Increase browser speed and reduce memory load when you have numerous open tabs."
   },

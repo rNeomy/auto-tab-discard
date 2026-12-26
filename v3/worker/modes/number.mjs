@@ -29,6 +29,37 @@ number.install = period => {
 number.remove = () => {
   chrome.alarms.clear('number.check');
 };
+let checkingPressure = false;
+number.pressure = async (id, level) => {
+  const ps = await storage({'pressure-source': '', 'tmp_disable': 0, 'period': 600});
+  if (!id || id !== ps['pressure-source'] || ps.tmp_disable || !ps.period || checkingPressure) {
+    return false;
+  }
+  checkingPressure = true;
+  try {
+    // Keep the cooldown across service worker restarts.
+    const key = 'pressure-last-check';
+    const last = await storage({[key]: 0}, 'session');
+    const now = Date.now();
+    if (now - last[key] < 60000) {
+      return false;
+    }
+    await chrome.storage.session.set({[key]: now});
+    await number.check(undefined, {
+      'pressure-limit': level === 'critical' ? 2 : 1,
+      'memory-enabled': false,
+      'exclude-active': true,
+      'form': true,
+      'pinned': true,
+      'audio': true
+    }, 'memory-pressure');
+    return true;
+  }
+  finally {
+    checkingPressure = false;
+  }
+};
+
 // filterTabsFrom is a list of tabs that if provided, discarding only happens on them (undefined checks all tabs, an empty list matches no tab)
 // ops is the preference object overwrite
 number.check = async (filterTabsFrom, ops = {}, reason) => {
@@ -43,6 +74,7 @@ number.check = async (filterTabsFrom, ops = {}, reason) => {
   log('number.check is called', reason);
   const prefs = await storage({
     'mode': 'time-based',
+    'pressure-source': '',
     'number': 6,
     'max.single.discard': 50, // max number of tabs to discard
     'period': 10 * 60, // in seconds
@@ -69,6 +101,13 @@ number.check = async (filterTabsFrom, ops = {}, reason) => {
   }, 'session'));
 
   Object.assign(prefs, ops);
+  if (reason === 'number/1' && prefs['pressure-source']) {
+    number.remove();
+    return; // an already queued timer
+  }
+  if (ops['pressure-limit']) {
+    prefs['max.single.discard'] = Math.min(prefs['max.single.discard'], ops['pressure-limit']);
+  }
 
   // only check if idle
   if (prefs.idle) {
@@ -107,6 +146,10 @@ number.check = async (filterTabsFrom, ops = {}, reason) => {
     options.audible = false;
   }
   let tbs = await query(options);
+  if (ops['pressure-limit']) {
+    tbs = tbs.filter(t => !t.incognito && t.status === 'complete' && t.autoDiscardable !== false)
+      .sort((a, b) => a.lastAccessed - b.lastAccessed);
+  }
 
   // scope first so an empty filter returns early and out-of-scope tabs are not touched
   if (filterTabsFrom) {
@@ -210,6 +253,9 @@ number.check = async (filterTabsFrom, ops = {}, reason) => {
         }
       }
       const meta = Object.assign({}, ...ms);
+      if (ops['pressure-limit'] && !Number.isFinite(meta.time)) {
+        continue;
+      }
       log('number check', 'got meta data of tab');
       meta.forms = ms.some(o => o && o.forms);
       meta.audible = ms.some(o => o && o.audible);
@@ -326,6 +372,14 @@ number.check = async (filterTabsFrom, ops = {}, reason) => {
 
   log('number check', 'discarding', tbds.length);
   for (const tb of tbds) {
+    if (ops['pressure-limit']) {
+      const current = await chrome.tabs.get(tb.id).catch(() => null);
+      if (!current || current.active || current.pinned || current.audible || current.discarded ||
+          !current.autoDiscardable || current.status !== 'complete' || current.pendingUrl ||
+          current.url !== tb.url || current.lastAccessed !== tb.lastAccessed) {
+        continue;
+      }
+    }
     discard(tb);
   }
 };
@@ -365,12 +419,13 @@ chrome.idle.onStateChanged.addListener(state => {
 /* start */
 {
   const check = () => storage({
+    'pressure-source': '',
     'mode': 'time-based',
     'period': 10 * 60, // in seconds
     'tmp_disable': 0
   }).then(ps => {
     if (
-      ps.period &&
+      ps.period && !ps['pressure-source'] &&
       (ps.mode === 'time-based' || ps.mode === 'url-based') &&
       ps['tmp_disable'] === 0
     ) {
@@ -382,7 +437,7 @@ chrome.idle.onStateChanged.addListener(state => {
   });
   starters.push(check);
   chrome.storage.onChanged.addListener(ps => {
-    if (ps.period || ps.mode || ps['tmp_disable']) {
+    if (ps.period || ps.mode || ps['tmp_disable'] || ps['pressure-source']) {
       check();
     }
   });
