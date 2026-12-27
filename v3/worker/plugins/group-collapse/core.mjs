@@ -1,6 +1,7 @@
 import {storage} from '../../core/prefs.mjs';
 import {log, query, match} from '../../core/utils.mjs';
 import {discard} from '../../core/discard.mjs';
+import {api} from '../../core/api.js';
 
 /* auto-discard all tabs of a native tab group once the group remains collapsed
    for a configurable amount of time. The optional "tabGroups" permission is
@@ -195,6 +196,10 @@ const pass = (id, ps) => query({
     return true;
   }));
 }).then(tbs => {
+  if (typeof api !== 'undefined' && api.active()) {
+    api.automatic(tbs, {trigger: 'automatic'});
+    return;
+  }
   for (const tb of tbs) {
     log('group-collapse', 'discarding', tb.id, tb.title);
     discard(tb);

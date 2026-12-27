@@ -112,6 +112,27 @@
       </tbody>
       <thead>
         <tr>
+          <th colspan="3" data-api-i18n="options_api_heading">Extension API access</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td colspan="3"><label data-api-i18n="options_api_desc">Extension IDs listed here may control automatic discarding through the public API.</label></td>
+        </tr>
+        <tr>
+          <td colspan="2"><input type="text" id="api-extension-id" size="40" spellcheck="false" autocomplete="off" data-api-i18n="options_api_id_placeholder" data-api-i18n-prop="placeholder" placeholder="Extension ID"></td>
+          <td><input type="button" id="api-add" data-api-i18n="options_api_add" data-api-i18n-prop="value" value="Add extension"></td>
+        </tr>
+        <tr>
+          <td colspan="3">
+            <div id="api-grants"></div>
+            <div id="api-runtime"></div>
+            <input type="button" id="api-resume" data-api-i18n="options_api_resume" data-api-i18n-prop="value" value="Resume automatic discarding">
+          </td>
+        </tr>
+      </tbody>
+      <thead>
+        <tr>
           <th colspan="3" data-i18n="options_discarding_conditions"></th>
         </tr>
       </thead>

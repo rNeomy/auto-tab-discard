@@ -8,6 +8,7 @@ A browser extension which uses the native tab discarding method (`chrome.tabs.di
 ### Links
 
   * Homepage: https://webextension.org/listing/tab-discard.html
+  * Extension API: [api.md](api.md)
   * Privacy Policy: https://webextension.org/privacy-policy/extension/tab-discard.html
   * Chrome: https://chrome.google.com/webstore/detail/auto-tab-discard/jhnleheckmknfcgijgkadoemagpecfol
   * Edge: https://microsoftedge.microsoft.com/addons/detail/auto-tab-discard/nfkkljlcjnkngcmdpcammanncbhkndfe

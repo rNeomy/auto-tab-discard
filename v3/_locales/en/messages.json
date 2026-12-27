@@ -613,5 +613,79 @@
   },
   "blank_header": {
     "message": "(Discarded Window)"
+  },
+  "options_api_heading": {
+    "message": "Extension API access"
+  },
+  "options_api_desc": {
+    "message": "Extension IDs listed here may control automatic discarding through the public API. Each ID is trusted only for the checked actions."
+  },
+  "options_api_id_placeholder": {
+    "message": "Extension ID"
+  },
+  "options_api_add": {
+    "message": "Add extension"
+  },
+  "options_api_empty": {
+    "message": "No extensions are authorized for the public API."
+  },
+  "options_api_pause": {
+    "message": "Pause or resume automatic discarding"
+  },
+  "options_api_run": {
+    "message": "Request a one-time discard run"
+  },
+  "options_api_bypass": {
+    "message": "Request runs outside the configured discard rules (can ignore the whitelist, pinned tabs, and form protection)"
+  },
+  "options_api_review": {
+    "message": "Review automatic and requested discards"
+  },
+  "options_api_manual": {
+    "message": "Review manual discards, including discards I start myself and requests made through the legacy external discard command"
+  },
+  "options_api_direct": {
+    "message": "Allow the legacy query-based discard command directly. If manual review is enabled for another extension, it can still review and withhold tabs from this command."
+  },
+  "options_api_remove": {
+    "message": "Remove"
+  },
+  "options_api_resume": {
+    "message": "Resume automatic discarding"
+  },
+  "options_api_paused_by": {
+    "message": "Automatic discarding is paused by: $IDS$",
+    "placeholders": {
+      "ids": {
+        "content": "$1"
+      }
+    }
+  },
+  "options_api_guards": {
+    "message": "Active review registrations: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "options_api_invalid": {
+    "message": "Enter a non-empty extension ID."
+  },
+  "api_status_waiting": {
+    "message": "Waiting for extension $IDS$ before discarding",
+    "placeholders": {
+      "ids": {
+        "content": "$1"
+      }
+    }
+  },
+  "api_status_blocked": {
+    "message": "Not discarded: blocked by extension $IDS$",
+    "placeholders": {
+      "ids": {
+        "content": "$1"
+      }
+    }
   }
 }

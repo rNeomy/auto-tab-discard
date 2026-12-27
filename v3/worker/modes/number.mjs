@@ -3,6 +3,9 @@ import {log, query, match, icon} from '../core/utils.mjs';
 import {discard} from '../core/discard.mjs';
 import {starters} from '../core/startup.mjs';
 import {interrupts} from '../plugins/loader.mjs';
+import {api} from '../core/api.js';
+
+const apiBridge = typeof api === 'undefined' ? null : api;
 
 const number = {
   IGNORE: Object.freeze({ // ignore defaults
@@ -87,6 +90,14 @@ number.check = async (filterTabsFrom, ops = {}, reason) => {
   // only check if INTERNET is connected
   if (prefs.online && navigator.onLine === false) {
     return log('discarding is skipped', 'No INTERNET connection detected');
+  }
+
+  let round;
+  if (apiBridge && apiBridge.active()) {
+    round = await apiBridge.beginRound(reason, ops);
+    if (round.allowed === false) {
+      return log('discarding is skipped', 'the discard round was not allowed', reason);
+    }
   }
 
   // get the total number of active tabs
@@ -230,7 +241,12 @@ number.check = async (filterTabsFrom, ops = {}, reason) => {
       // is the tab using too much memory, discard instantly
       if (prefs['memory-enabled'] && meta.memory && meta.memory > prefs['memory-value'] * 1024 * 1024) {
         log('forced discarding', 'memory usage');
-        discard(tb);
+        if (apiBridge && apiBridge.active()) {
+          await apiBridge.submit(round, [tb], ops, {trigger: 'automatic'});
+        }
+        else {
+          discard(tb);
+        }
         memDiscards += 1;
         continue;
       }
@@ -325,8 +341,13 @@ number.check = async (filterTabsFrom, ops = {}, reason) => {
     .slice(0, Math.min(surplus, prefs['max.single.discard']));
 
   log('number check', 'discarding', tbds.length);
-  for (const tb of tbds) {
-    discard(tb);
+  if (apiBridge && apiBridge.active()) {
+    await apiBridge.submit(round, tbds, ops, {trigger: round && round.manual ? 'menu' : 'automatic'});
+  }
+  else {
+    for (const tb of tbds) {
+      discard(tb);
+    }
   }
 };
 
@@ -372,7 +393,8 @@ chrome.idle.onStateChanged.addListener(state => {
     if (
       ps.period &&
       (ps.mode === 'time-based' || ps.mode === 'url-based') &&
-      ps['tmp_disable'] === 0
+      ps['tmp_disable'] === 0 &&
+      (!apiBridge || apiBridge.automaticPaused() === false)
     ) {
       number.install(ps.period);
     }
@@ -380,6 +402,7 @@ chrome.idle.onStateChanged.addListener(state => {
       number.remove();
     }
   });
+  number.refresh = check;
   starters.push(check);
   chrome.storage.onChanged.addListener(ps => {
     if (ps.period || ps.mode || ps['tmp_disable']) {

@@ -2,6 +2,9 @@ import {number} from './modes/number.mjs';
 import {storage, prefs, load} from './core/prefs.mjs';
 import {navigate} from './core/navigate.mjs';
 import {discard, inprogress} from './core/discard.mjs';
+import {api} from './core/api.js';
+
+const menuApiBridge = typeof api === 'undefined' ? null : api;
 import {query, notify, match, icon} from './core/utils.mjs';
 import {domain} from './core/tld.mjs';
 import {starters} from './core/startup.mjs';
@@ -664,7 +667,12 @@ import {interrupts} from './plugins/loader.mjs';
       }
       if (menuItemId.startsWith('discard')) {
         if (shiftKey) {
-          tabs.forEach(discard);
+          if (menuApiBridge && menuApiBridge.active()) {
+            menuApiBridge.submit(null, tabs, {}, {manual: true, trigger: 'menu'});
+          }
+          else {
+            tabs.forEach(discard);
+          }
         }
         else {
           // make sure to only discard possible tabs not all of them
