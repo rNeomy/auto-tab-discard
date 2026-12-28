@@ -30,6 +30,7 @@ function fixture(preferences = {}) {
     const listeners = new Map();
     const players = [];
     const sandbox = {Date: clock, console, HTMLMediaElement: Media,
+      MutationObserver: class {observe() {}},
       document: {querySelectorAll: () => players, readyState: 'complete'},
       performance: {timing: {domLoading: epoch}, memory: options.memory && {totalJSHeapSize: options.memory}},
       addEventListener: (name, fn, capture) => {
