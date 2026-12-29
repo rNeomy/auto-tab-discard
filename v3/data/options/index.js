@@ -283,6 +283,22 @@ document.getElementById('./plugins/group-collapse/core.js').addEventListener('ch
   }
 });
 
+/* read a list of rules; "https://www.example.com/page" is stored as "www.example.com",
+   but not every entry that starts with "http" or "ftp" is a URL (e.g. httpbin.org) */
+const readRules = id => document.getElementById(id).value
+  // the popup escapes the commas of a regular expression rule; they do not separate two rules
+  .split(/(?<!\\),|\n/)
+  .map(s => s.trim())
+  .map(s => {
+    try {
+      return /^(http|ftp)/.test(s) && (new URL(s)).hostname || s;
+    }
+    catch (e) {
+      return s;
+    }
+  })
+  .filter((h, i, l) => h && l.indexOf(h) === i);
+
 document.getElementById('save').addEventListener('click', () => {
   let period = document.getElementById('period').value;
   period = Number(period) * 60;
@@ -332,21 +348,9 @@ document.getElementById('save').addEventListener('click', () => {
     'discard-protected-on-close': document.getElementById('discard-protected-on-close').checked,
     'go-hidden': document.getElementById('go-hidden').checked,
     'simultaneous-jobs': Math.max(1, Number(document.getElementById('simultaneous-jobs').value)),
-    'whitelist': document.getElementById('whitelist').value
-      .split(/[,\n]/)
-      .map(s => s.trim())
-      .map(s => s.startsWith('http') || s.startsWith('ftp') ? (new URL(s)).hostname : s)
-      .filter((h, i, l) => h && l.indexOf(h) === i),
-    'whitelist-url': document.getElementById('whitelist-url').value
-      .split(/[,\n]/)
-      .map(s => s.trim())
-      .map(s => s.startsWith('http') || s.startsWith('ftp') ? (new URL(s)).hostname : s)
-      .filter((h, i, l) => h && l.indexOf(h) === i),
-    'force.hostnames': document.getElementById('force.hostnames').value
-      .split(/[,\n]/)
-      .map(s => s.trim())
-      .map(s => s.startsWith('http') || s.startsWith('ftp') ? (new URL(s)).hostname : s)
-      .filter((h, i, l) => h && l.indexOf(h) === i),
+    'whitelist': readRules('whitelist'),
+    'whitelist-url': readRules('whitelist-url'),
+    'force.hostnames': readRules('force.hostnames'),
     'memory-enabled': document.getElementById('memory-enabled').checked,
     'memory-value': Math.max(10, Number(document.getElementById('memory-value').value)),
     'startup-unpinned': document.getElementById('startup-unpinned').checked,
@@ -357,11 +361,7 @@ document.getElementById('save').addEventListener('click', () => {
     './plugins/blank/core.js': document.getElementById('./plugins/blank/core.js').checked,
     './plugins/focus/core.js': document.getElementById('./plugins/focus/core.js').checked,
     './plugins/trash/core.js': document.getElementById('./plugins/trash/core.js').checked,
-    'trash.whitelist-url': document.getElementById('trash.whitelist-url').value
-      .split(/[,\n]/)
-      .map(s => s.trim())
-      .map(s => s.startsWith('http') || s.startsWith('ftp') ? (new URL(s)).hostname : s)
-      .filter((h, i, l) => h && l.indexOf(h) === i),
+    'trash.whitelist-url': readRules('trash.whitelist-url'),
     './plugins/force/core.js': document.getElementById('./plugins/force/core.js').checked,
     './plugins/next/core.js': document.getElementById('./plugins/next/core.js').checked,
     './plugins/previous/core.js': document.getElementById('./plugins/previous/core.js').checked,
