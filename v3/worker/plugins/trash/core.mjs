@@ -27,20 +27,18 @@ chrome.alarms.onAlarm.addListener(alarm => {
       'trash.whitelist-url': [],
       'pinned': false
     }).then(async prefs => {
-      // TO-DO: remove this check after a few updates
+      // before 0.4.9 only the timestamp was stored, count these tabs from now on
       // https://github.com/rNeomy/auto-tab-discard/issues/352
-      try {
-        Object.entries(prefs['trash.keys']);
-      }
-      catch (e) {
-        log('trash', 'trash.keys is messed up', 'regenerating');
-        prefs['trash.keys'] = {};
-      }
+      prefs['trash.keys'] = Object.fromEntries(
+        Object.entries(prefs['trash.keys'] || {}).filter(([, value]) => Array.isArray(value))
+      );
 
       const tbs = new Set(await query({discarded: true}));
 
       // https://github.com/rNeomy/auto-tab-discard/issues/243
-      if (prefs['trash.unloaded']) {
+      // Firefox has no "unloaded" status and throws; these tabs are already in the discarded list
+      const isFirefox = /Firefox/.test(navigator.userAgent);
+      if (prefs['trash.unloaded'] && isFirefox === false) {
         for (const tb of await query({status: 'unloaded'})) {
           tbs.add(tb);
         }
@@ -89,6 +87,10 @@ chrome.alarms.onAlarm.addListener(alarm => {
 
       const keys = new Map();
       for (const tab of tbs) {
+        // the URL of internal pages (e.g. about:addons) is not accessible
+        if (!tab.url) {
+          continue;
+        }
         if (keys.has(tab.url) === false) {
           if (prefs['trash.whitelist-url'].length) {
             keys.set(tab.url, {
