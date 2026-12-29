@@ -1,5 +1,5 @@
 /* document.open() removes all listeners of a page, including the ones of this
-   script. Rich text editors such as TinyMCE 4 and 5, CKEditor 4 and SCEditor
+   script. Rich text editors such as TinyMCE 4 to 8, CKEditor 4 and SCEditor
    build their editing frame with it, so add the listeners back when the root
    element of the document is replaced; adding a present listener has no effect */
 const listeners = [];
@@ -7,9 +7,6 @@ const listen = (...args) => {
   listeners.push(args);
   addEventListener(...args);
 };
-new MutationObserver(() => listeners.forEach(args => addEventListener(...args))).observe(document, {
-  childList: true
-});
 
 /* this watches if there are any unsaved forms on the page */
 
@@ -130,3 +127,21 @@ listen('visibilitychange', () => {
     listen(type, stopped, true);
   }
 }
+
+/* document.open() replaces the root element; re-add listeners and drop
+   elements that are no longer attached to the new document */
+let root = document.documentElement;
+new MutationObserver(() => {
+  if (root === document.documentElement) {
+    return;
+  }
+  root = document.documentElement;
+  for (const e of elements) {
+    if (!e.isConnected) {
+      elements.delete(e);
+    }
+  }
+  listeners.forEach(args => addEventListener(...args));
+}).observe(document, {
+  childList: true
+});
