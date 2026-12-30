@@ -60,25 +60,35 @@ function focusFixture() {
   };
 }
 
-function forceFixture() {
+function forceFixture({tabs = [], prefs = {}, sessionWhitelist = [], onDiscard = () => {}} = {}) {
   const activated = [];
+  const discarded = [];
   let storageCalls = 0;
+  const discardById = async id => {
+    discarded.push(id);
+    tabs.find(tab => tab.id === id).discarded = true;
+    await onDiscard(id);
+  };
   const sandbox = {
     console,
+    URL,
     log: () => {},
-    match: () => false,
-    query: () => Promise.resolve([]),
-    storage: (defaults, type) => {
+    match: (rules, hostname) => rules.includes(hostname),
+    query: async opts => tabs.filter(tb => (opts.active === undefined || opts.active === !!tb.active) &&
+      opts.discarded === !!tb.discarded && opts.url.includes(`*://${new URL(tb.url).hostname}/*`))
+      .map(tab => ({...tab})),
+    storage: async (defaults, type) => {
       storageCalls++;
       if (type === 'session') {
-        return Promise.resolve({'whitelist.session': []});
+        return {...defaults, 'whitelist.session': sessionWhitelist};
       }
-      return Promise.resolve({'force.hostnames': ['example.com'], 'whitelist': []});
+      return {...defaults, 'force.hostnames': ['example.com'], ...prefs};
     },
-    discard: () => {},
+    discard: tb => discardById(tb.id),
     chrome: {
       tabs: {
-        onActivated: event(activated)
+        onActivated: event(activated),
+        discard: discardById
       }
     }
   };
@@ -86,6 +96,7 @@ function forceFixture() {
   return {
     plugin,
     activated,
+    discarded,
     storageCalls: () => storageCalls
   };
 }
@@ -216,6 +227,95 @@ test('force keeps its listener registered while disabled', async () => {
   f.activated[0]?.({tabId: 10, windowId: 1});
   await flush();
   assert.equal(f.storageCalls(), before + 2);
+});
+
+test('force keep-one retains the most recent loaded tab for each listed hostname', async () => {
+  const tabs = [
+    {id: 1, url: 'https://x.com/home', lastAccessed: 50},
+    {id: 2, url: 'https://x.com/search', lastAccessed: 10},
+    {id: 3, url: 'https://x.com/messages', lastAccessed: 100, discarded: true},
+    {id: 4, url: 'https://example.com/'},
+    {id: 5, url: 'https://another.example/'},
+    {id: 6, url: 'https://x.com/profile', lastAccessed: 20}
+  ];
+  const f = forceFixture({tabs, prefs: {'force.hostnames': ['x.com', 'example.com'], 'force.keep-one': true}});
+  f.plugin.enable();
+  f.activated[0]();
+  await flush();
+  assert.deepEqual(f.discarded, [6, 2]);
+});
+
+test('force keep-one counts focused and exempt tabs as the retained copy', async () => {
+  const tabs = [
+    {id: 1, url: 'https://x.com/home', active: true},
+    {id: 2, url: 'https://x.com/search', lastAccessed: 10},
+    {id: 3, url: 'https://example.com/a', autoDiscardable: false},
+    {id: 4, url: 'https://example.com/b', lastAccessed: 10},
+    {id: 5, url: 'https://example.org/a'},
+    {id: 6, url: 'https://example.net/a'}
+  ];
+  const f = forceFixture({
+    tabs,
+    prefs: {'force.hostnames': ['x.com', 'example.com', 'example.org', 'example.net'], 'force.keep-one': true,
+      'whitelist': ['example.org']},
+    sessionWhitelist: ['example.net']
+  });
+  f.plugin.enable();
+  f.activated[0]();
+  await flush();
+  assert.deepEqual(f.discarded, [2, 4]);
+});
+
+test('force keep-one preserves the remaining tab if the keeper closes during a sweep', async () => {
+  const tabs = [
+    {id: 1, url: 'https://example.com/a', lastAccessed: 50},
+    {id: 2, url: 'https://example.com/b', lastAccessed: 20},
+    {id: 3, url: 'https://example.com/c', lastAccessed: 10}
+  ];
+  const f = forceFixture({
+    tabs,
+    prefs: {'force.keep-one': true},
+    onDiscard: () => tabs.splice(0, 1)
+  });
+  f.plugin.enable();
+  f.activated[0]();
+  await flush();
+  assert.deepEqual(f.discarded, [2]);
+  assert.equal(tabs.find(tab => tab.id === 3).discarded, undefined);
+});
+
+test('force keep-one reevaluates a tab that becomes active during a sweep', async () => {
+  const tabs = [
+    {id: 1, url: 'https://example.com/a', lastAccessed: 50},
+    {id: 2, url: 'https://example.com/b', lastAccessed: 20},
+    {id: 3, url: 'https://example.com/c', lastAccessed: 10}
+  ];
+  const f = forceFixture({
+    tabs,
+    prefs: {'force.keep-one': true},
+    onDiscard: id => {
+      if (id === 2) {
+        tabs[2].active = true;
+        f.activated[0]();
+      }
+    }
+  });
+  f.plugin.enable();
+  f.activated[0]();
+  await flush();
+  assert.deepEqual(f.discarded, [2, 1]);
+});
+
+test('force without keep-one still discards an inactive match but not an exempt tab', async () => {
+  const tabs = [
+    {id: 1, url: 'https://example.com/'},
+    {id: 2, url: 'https://example.com/a', autoDiscardable: false}
+  ];
+  const f = forceFixture({tabs});
+  f.plugin.enable();
+  f.activated[0]();
+  await flush();
+  assert.deepEqual(f.discarded, [1]);
 });
 
 for (const name of ['next', 'previous']) {

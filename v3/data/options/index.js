@@ -105,6 +105,7 @@ const restore = () => storage({
   'startup-pinned': false,
   'startup-release-pinned': false,
   'force.hostnames': [],
+  'force.keep-one': false,
   /* plugins */
   './plugins/dummy/core.js': false,
   './plugins/blank/core.js': true,
@@ -203,6 +204,7 @@ const restore = () => storage({
   document.getElementById('whitelist').value = prefs.whitelist.join(', ');
   document.getElementById('whitelist-url').value = prefs['whitelist-url'].join(', ');
   document.getElementById('force.hostnames').value = prefs['force.hostnames'].join(', ');
+  document.getElementById('force.keep-one').checked = prefs['force.keep-one'];
   document.getElementById('memory-enabled').checked = prefs['memory-enabled'];
   document.getElementById('memory-value').value = prefs['memory-value'];
   document.getElementById('startup-unpinned').checked = prefs['startup-unpinned'];
@@ -347,6 +349,7 @@ document.getElementById('save').addEventListener('click', () => {
       .map(s => s.trim())
       .map(s => s.startsWith('http') || s.startsWith('ftp') ? (new URL(s)).hostname : s)
       .filter((h, i, l) => h && l.indexOf(h) === i),
+    'force.keep-one': document.getElementById('force.keep-one').checked,
     'memory-enabled': document.getElementById('memory-enabled').checked,
     'memory-value': Math.max(10, Number(document.getElementById('memory-value').value)),
     'startup-unpinned': document.getElementById('startup-unpinned').checked,
