@@ -2,76 +2,122 @@ import {log, query, match} from '../../core/utils.mjs';
 import {storage} from '../../core/prefs.mjs';
 import {discard} from '../../core/discard.mjs';
 
-const observe = () => {
-  Promise.all([
-    storage({
-      'force.hostnames': [],
-      'whitelist': []
-    }),
-    storage({
-      'whitelist.session': []
-    }, 'session')
-  ]).then(([prefs, session]) => {
-    if (prefs['force.hostnames'].length) {
-      query({
-        active: false,
-        discarded: false,
-        url: prefs['force.hostnames'].map(h => `*://${h}/*`)
-      }).then(tbs => tbs.filter(tb => {
-        // respect the per-tab exemption ("Keep Selected Tabs for This Session")
-        if (tb.autoDiscardable === false) {
-          log('force', 'tab is not discardable', tb.id, tb.url);
-          return false;
-        }
-        // respect the permanent and session whitelists
-        try {
-          const {hostname} = new URL(tb.url);
-
-          if (match(prefs['whitelist'], hostname, tb.url) ||
-            match(session['whitelist.session'], hostname, tb.url)) {
-            log('force', 'tab is ignored', 'whitelist', tb.url);
-            return false;
-          }
-        }
-        catch (e) {
-          // url is not parseable; treat as a non-whitelisted tab
-        }
-        return true;
-      }).forEach(discard));
-    }
-    else {
-      log('Please disable forced plug-in', 'there is not hostname in the list');
-    }
-  });
-};
-
 let ready = false;
 let enabled = false;
 let pending = false;
+let running = false;
 
-const onActivated = () => {
-  if (!ready) {
-    pending = true;
-    return;
+const hostnameOf = tab => {
+  try {
+    return new URL(tab.url).hostname;
   }
-  if (!enabled) {
-    return;
+  catch (e) {
+    return '';
   }
-  observe();
 };
 
-// Register synchronously so Firefox can wake the non-persistent background page
-// for this event; `enable()` runs after the asynchronous preference read.
-chrome.tabs.onActivated.addListener(onActivated);
+const protectedTab = (tab, hostname, prefs, session) => {
+  if (tab.active || tab.autoDiscardable === false) {
+    return true;
+  }
+  return hostname && (match(prefs['whitelist'], hostname, tab.url) ||
+    match(session['whitelist.session'], hostname, tab.url));
+};
+
+const nextExtraTab = (tabs, prefs, session, attempted) => {
+  const retained = new Set();
+  const candidates = [];
+  for (const tab of tabs) {
+    const hostname = hostnameOf(tab);
+    if (!hostname || attempted.has(tab.id)) {
+      continue;
+    }
+    if (protectedTab(tab, hostname, prefs, session)) {
+      retained.add(hostname);
+    }
+    else {
+      candidates.push({tab, hostname});
+    }
+  }
+  // An active or exempt tab fills the slot; otherwise retain the most recent.
+  candidates.sort((a, b) => (b.tab.lastAccessed || 0) - (a.tab.lastAccessed || 0));
+  for (const {tab, hostname} of candidates) {
+    if (retained.has(hostname)) {
+      return tab;
+    }
+    retained.add(hostname);
+  }
+};
+
+const observe = async () => {
+  const attempted = new Set();
+  while (enabled) {
+    const [prefs, session] = await Promise.all([
+      storage({'force.hostnames': [], 'force.keep-one': false, 'whitelist': []}),
+      storage({'whitelist.session': []}, 'session')
+    ]);
+    const keepOne = prefs['force.keep-one'];
+    if (!prefs['force.hostnames'].length || (!keepOne && attempted.size)) {
+      return;
+    }
+    const tabs = await query({
+      ...(keepOne ? {} : {active: false}),
+      discarded: false,
+      url: prefs['force.hostnames'].map(h => `*://${h}/*`)
+    });
+    if (!enabled) {
+      return;
+    }
+    if (!keepOne) {
+      tabs.filter(tab => !protectedTab(tab, hostnameOf(tab), prefs, session)).forEach(discard);
+      return;
+    }
+    const extra = nextExtraTab(tabs, prefs, session, attempted);
+    if (!extra) {
+      return;
+    }
+    attempted.add(extra.id);
+    // Do not queue title/favicon updates against this snapshot. Discard now,
+    // then re-read the tabs in case the tab we kept has been closed or moved.
+    try {
+      await chrome.tabs.discard(extra.id);
+    }
+    catch (e) {
+      log('force', 'could not discard tab', extra.id, e);
+    }
+  }
+};
+
+const sweep = async () => {
+  if (running) {
+    return;
+  }
+  running = true;
+  while (enabled && pending) {
+    pending = false;
+    try {
+      await observe();
+    }
+    catch (e) {
+      log('force', e);
+    }
+  }
+  running = false;
+};
+
+// Register synchronously so Firefox can wake the non-persistent background page.
+chrome.tabs.onActivated.addListener(() => {
+  if (!ready || enabled) {
+    pending = true;
+    sweep();
+  }
+});
 
 function enable() {
   log('force.enable is called');
   ready = true;
   enabled = true;
-  if (pending) {
-    pending = false;
-    observe();
-  }
+  sweep();
 }
 function disable() {
   log('force.disable is called');

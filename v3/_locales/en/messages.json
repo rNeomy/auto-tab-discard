@@ -197,6 +197,9 @@
   "options_plugin_force": {
     "message": "Immediately discard the following hostnames when their tab is not active"
   },
+  "options_plugin_force_keep_one": {
+    "message": "Force Discard keeps one tab loaded per hostname"
+  },
   "options_plugin_new": {
     "message": "Discard all newly opened inactive tabs after they get loaded"
   },

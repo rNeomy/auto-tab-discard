@@ -147,6 +147,10 @@
         "type": "string"
       }
     },
+    "force.keep-one": {
+      "title": "Keep one loaded tab per hostname when force discarding",
+      "type": "boolean"
+    },
     "trash.period": {
       "title": "Trash discarded tabs after about x hours if the trash plug-in is enabled",
       "type": "integer"
