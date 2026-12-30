@@ -59,32 +59,75 @@ const match = (list, hostname, href) => {
   });
 };
 
+let statusResolver = null;
+let statusClearer = null;
+const iconStates = new Map();
+
+const renderIcon = tabId => {
+  const state = iconStates.get(tabId) || {
+    title: chrome.runtime.getManifest().name,
+    disabled: false
+  };
+  let title = state.title;
+  let disabled = state.disabled;
+  if (statusResolver) {
+    const status = statusResolver(tabId);
+    if (status) {
+      title = status.title;
+      if (status.disabled !== undefined) {
+        disabled = status.disabled;
+      }
+    }
+  }
+  chrome.action.setTitle({
+    tabId,
+    title
+  }, () => chrome.runtime.lastError);
+  chrome.action.setIcon({
+    tabId,
+    path: disabled ? {
+      '16': '/data/icons/disabled/16.png',
+      '32': '/data/icons/disabled/32.png'
+    } : {
+      '16': '/data/icons/16.png',
+      '32': '/data/icons/32.png'
+    }
+  });
+};
+
 const icon = {
   disabled(tab, title) {
-    chrome.action.setTitle({
-      tabId: tab.id,
-      title
-    }, () => chrome.runtime.lastError);
-    chrome.action.setIcon({
-      tabId: tab.id,
-      path: {
-        '16': '/data/icons/disabled/16.png',
-        '32': '/data/icons/disabled/32.png'
-      }
-    });
+    if (iconStates.size > 500 && !iconStates.has(tab.id)) {
+      iconStates.delete(iconStates.keys().next().value);
+    }
+    iconStates.set(tab.id, {title, disabled: true});
+    if (statusClearer) {
+      statusClearer(tab.id);
+    }
+    renderIcon(tab.id);
   },
   reset(tab) {
-    chrome.action.setTitle({
-      tabId: tab.id,
-      title: chrome.runtime.getManifest().name
-    }, () => chrome.runtime.lastError);
-    chrome.action.setIcon({
-      tabId: tab.id,
-      path: {
-        '16': '/data/icons/16.png',
-        '32': '/data/icons/32.png'
-      }
+    iconStates.set(tab.id, {
+      title: chrome.runtime.getManifest().name,
+      disabled: false
     });
+    if (statusClearer) {
+      statusClearer(tab.id);
+    }
+    renderIcon(tab.id);
+  },
+  refresh(tabId) {
+    if (!iconStates.has(tabId)) {
+      iconStates.set(tabId, {
+        title: chrome.runtime.getManifest().name,
+        disabled: false
+      });
+    }
+    renderIcon(tabId);
+  },
+  setStatusResolver(resolver, clearer) {
+    statusResolver = resolver;
+    statusClearer = clearer || null;
   }
 };
 

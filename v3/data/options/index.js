@@ -506,3 +506,154 @@ for (const a of [...document.querySelectorAll('[data-href]')]) {
     a.href = chrome.runtime.getManifest().homepage_url + '#' + a.dataset.href;
   }
 }
+
+/* Public extension API grants. All validation and active state belong to the
+   worker module; this page edits the grant table through its internal API. */
+{
+  const GRANTS = {
+    control: 'options_api_pause',
+    run: 'options_api_run',
+    bypass: 'options_api_bypass',
+    review: 'options_api_review',
+    manual: 'options_api_manual',
+    direct: 'options_api_direct'
+  };
+  const DEFAULTS = {
+    control: true,
+    run: true,
+    bypass: false,
+    review: true,
+    manual: false,
+    direct: true
+  };
+  const container = document.getElementById('api-grants');
+  const runtime = document.getElementById('api-runtime');
+  const input = document.getElementById('api-extension-id');
+  let entries = [];
+  let state = null;
+
+  const call = (method, params) => new Promise(resolve => {
+    chrome.runtime.sendMessage({method, params}, response => {
+      if (chrome.runtime.lastError) {
+        resolve({ok: false, error: {message: chrome.runtime.lastError.message}});
+      }
+      else {
+        resolve(response || {ok: false, error: {message: 'No response'}});
+      }
+    });
+  });
+
+  const text = (key, fallback, values) => chrome.i18n.getMessage(key, values) || fallback;
+  document.querySelectorAll('[data-api-i18n]').forEach(element => {
+    const key = element.dataset.apiI18n;
+    const prop = element.dataset.apiI18nProp || 'textContent';
+    element[prop] = text(key, element[prop]);
+  });
+
+  const render = () => {
+    container.textContent = '';
+    if (entries.length === 0) {
+      const empty = document.createElement('div');
+      empty.textContent = text('options_api_empty', 'No extensions are authorized for the public API.');
+      container.appendChild(empty);
+    }
+    for (const entry of entries) {
+      const box = document.createElement('div');
+      box.className = 'api-grant';
+      const header = document.createElement('div');
+      header.className = 'api-grant-header';
+      const id = document.createElement('strong');
+      id.textContent = entry.id;
+      const remove = document.createElement('input');
+      remove.type = 'button';
+      remove.value = text('options_api_remove', 'Remove');
+      remove.addEventListener('click', () => {
+        entries = entries.filter(item => item !== entry);
+        save();
+      });
+      header.append(id, remove);
+      box.appendChild(header);
+      for (const [grant, key] of Object.entries(GRANTS)) {
+        const label = document.createElement('label');
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = entry.grants[grant] === true;
+        checkbox.dataset.grant = grant;
+        checkbox.dataset.extension = entry.id;
+        checkbox.addEventListener('change', () => {
+          entry.grants[grant] = checkbox.checked;
+          save();
+        });
+        label.append(checkbox, document.createTextNode(' ' + text(key, grant)));
+        box.appendChild(label);
+      }
+      container.appendChild(box);
+    }
+
+    runtime.textContent = '';
+    if (state && state.active) {
+      if (state.pausedExtensions.length) {
+        const paused = document.createElement('div');
+        paused.textContent = text('options_api_paused_by', 'Automatic discarding is paused by: $IDS$', [state.pausedExtensions.join(', ')])
+          .replace('$IDS$', state.pausedExtensions.join(', '));
+        runtime.appendChild(paused);
+      }
+      const guards = document.createElement('div');
+      guards.textContent = text('options_api_guards', 'Active review registrations: $COUNT$', [String(state.guards)])
+        .replace('$COUNT$', String(state.guards));
+      runtime.appendChild(guards);
+    }
+  };
+
+  const save = async () => {
+    const response = await call('api.options.save', {
+      grants: entries.map(entry => ({id: entry.id, grants: {...entry.grants}}))
+    });
+    if (response.ok) {
+      state = response.result;
+      entries = response.result.grants;
+    }
+    else {
+      info.textContent = response.error.message;
+    }
+    render();
+  };
+
+  const load = async () => {
+    const response = await call('api.options.get');
+    if (response.ok) {
+      state = response.result;
+      entries = response.result.grants;
+    }
+    render();
+  };
+
+  document.getElementById('api-add').addEventListener('click', () => {
+    const id = input.value.trim();
+    if (!id) {
+      info.textContent = text('options_api_invalid', 'Enter a non-empty extension ID.');
+      return;
+    }
+    if (!entries.some(entry => entry.id === id)) {
+      entries.push({id, grants: {...DEFAULTS}});
+    }
+    input.value = '';
+    save();
+  });
+  input.addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      document.getElementById('api-add').click();
+    }
+  });
+  document.getElementById('api-resume').addEventListener('click', async () => {
+    const response = await call('api.options.resume');
+    if (response.ok) {
+      state = response.result;
+      entries = response.result.grants;
+    }
+    render();
+  });
+
+  load();
+}

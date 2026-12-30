@@ -1,3 +1,13 @@
+/* document.open() removes all listeners of a page, including the ones of this
+   script. Rich text editors such as TinyMCE 4 to 8, CKEditor 4 and SCEditor
+   build their editing frame with it, so add the listeners back when the root
+   element of the document is replaced; adding a present listener has no effect */
+const listeners = [];
+const listen = (...args) => {
+  listeners.push(args);
+  addEventListener(...args);
+};
+
 /* this watches if there are any unsaved forms on the page */
 
 let checked = false;
@@ -6,7 +16,7 @@ const elements = new Set();
 /* untouched state of focused controls, so that moving a control back to it
    releases the tab; WeakMap keeps no references after the element is gone */
 const originals = new WeakMap();
-addEventListener('focus', e => {
+listen('focus', e => {
   const o = e.composedPath()[0];
   if (e.isTrusted === false || originals.has(o) ||
       (o.tagName !== 'INPUT' && o.tagName !== 'SELECT')) {
@@ -49,7 +59,7 @@ Object.defineProperty(window, 'isReceivingFormInput', {
   }
 });
 // reset on submit;
-addEventListener('submit', () => {
+listen('submit', () => {
   checked = false;
   elements.clear();
 });
@@ -66,7 +76,7 @@ const register = o => {
   }
 };
 
-addEventListener('keydown', e => {
+listen('keydown', e => {
   const {keyCode, target} = e;
   if (keyCode >= 48 && keyCode <= 90 && target.tagName) {
     register(target);
@@ -79,7 +89,7 @@ addEventListener('keydown', e => {
 /* register edits that arrive without a keydown event in the 48-90 keyCode range:
    IME composition (keyCode 229), context-menu paste, drag & drop, middle-click
    paste, autofill and dictation fire no such keydown, but all of them fire input */
-addEventListener('input', e => {
+listen('input', e => {
   const o = e.composedPath()[0];
   // trusted events only; composedPath()[0] reaches fields inside open shadow roots
   if (e.isTrusted === false || !o || !o.tagName) {
@@ -89,7 +99,7 @@ addEventListener('input', e => {
 }, true);
 
 /*  */
-addEventListener('visibilitychange', () => {
+listen('visibilitychange', () => {
   window.lastVisit = Date.now();
 });
 
@@ -111,9 +121,27 @@ addEventListener('visibilitychange', () => {
     }
   };
   for (const type of ['play', 'playing', 'volumechange']) {
-    addEventListener(type, remember, true);
+    listen(type, remember, true);
   }
   for (const type of ['pause', 'ended', 'emptied']) {
-    addEventListener(type, stopped, true);
+    listen(type, stopped, true);
   }
 }
+
+/* document.open() replaces the root element; re-add listeners and drop
+   elements that are no longer attached to the new document */
+let root = document.documentElement;
+new MutationObserver(() => {
+  if (root === document.documentElement) {
+    return;
+  }
+  root = document.documentElement;
+  for (const e of elements) {
+    if (!e.isConnected) {
+      elements.delete(e);
+    }
+  }
+  listeners.forEach(args => addEventListener(...args));
+}).observe(document, {
+  childList: true
+});
