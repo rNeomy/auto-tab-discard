@@ -10,18 +10,17 @@ const code = fs.readFileSync(path.join(__dirname, '../v3/worker/plugins/trash/co
 
 const HOUR = 60 * 60 * 1000;
 
-function fixture(tabs, preferences, userAgent = '') {
+function fixture(tabs, preferences, {rejectUnloaded = false} = {}) {
   const removed = [];
   let now = 1e12;
   let alarm;
   const sandbox = {
     URL,
     Date: {now: () => now},
-    navigator: {userAgent},
     log: () => {},
     storage: defaults => Promise.resolve(structuredClone({...defaults, ...preferences})),
     query: async options => {
-      if (options.status === 'unloaded' && /Firefox/.test(userAgent)) {
+      if (options.status === 'unloaded' && rejectUnloaded) {
         throw Error('Invalid enumeration value "unloaded"');
       }
       return tabs.filter(tab => Object.entries(options).every(([key, value]) => tab[key] === value));
@@ -77,12 +76,43 @@ test('timestamps stored by old versions do not stop the check', async () => {
   assert.deepEqual(removed, [1]);
 });
 
-test('unloaded tabs are only queried where the browser has this status', async () => {
+test('malformed array entries do not stop the check', async () => {
+  const {check, removed} = fixture([old], {
+    'trash.period': 24,
+    'trash.unloaded': false,
+    'trash.keys': {[old.url]: [9e11]}
+  });
+  await check(0);
+  assert.deepEqual(removed, [], 'the period starts again');
+  await check(25);
+  assert.deepEqual(removed, [1]);
+});
+
+test('an invalid URL rule does not stop the check', async () => {
+  const {check, removed} = fixture([old], {
+    'trash.period': 24,
+    'trash.unloaded': false,
+    'trash.whitelist-url': ['re:[', 'example.com@2h']
+  });
+  await check(0);
+  await check(3);
+  assert.deepEqual(removed, [1]);
+});
+
+test('unloaded tabs are removed when the browser accepts the status filter', async () => {
   const unloaded = {id: 3, url: 'https://unloaded.example/', discarded: false, status: 'unloaded'};
-  for (const [userAgent, expected] of [['Chrome/150.0', [1, 3]], ['Firefox/162.0', [1]]]) {
-    const {check, removed} = fixture([old, unloaded], {'trash.period': 24, 'trash.unloaded': true}, userAgent);
-    await check(0);
-    await check(25);
-    assert.deepEqual(removed, expected, userAgent);
-  }
+  const {check, removed} = fixture([old, unloaded], {'trash.period': 24, 'trash.unloaded': true});
+  await check(0);
+  await check(25);
+  assert.deepEqual(removed, [1, 3]);
+});
+
+test('a rejected unloaded query does not stop the check', async () => {
+  const unloaded = {id: 3, url: 'https://unloaded.example/', discarded: false, status: 'unloaded'};
+  const {check, removed} = fixture([old, unloaded], {'trash.period': 24, 'trash.unloaded': true}, {
+    rejectUnloaded: true
+  });
+  await check(0);
+  await check(25);
+  assert.deepEqual(removed, [1]);
 });

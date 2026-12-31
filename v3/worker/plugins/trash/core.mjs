@@ -27,20 +27,29 @@ chrome.alarms.onAlarm.addListener(alarm => {
       'trash.whitelist-url': [],
       'pinned': false
     }).then(async prefs => {
+      // drop entries that do not hold a timestamp and interval
       // before 0.4.9 only the timestamp was stored, count these tabs from now on
       // https://github.com/rNeomy/auto-tab-discard/issues/352
+      const validKey = value => Array.isArray(value) &&
+        value.length === 2 &&
+        value.every(Number.isFinite) &&
+        value[1] > 0;
       prefs['trash.keys'] = Object.fromEntries(
-        Object.entries(prefs['trash.keys'] || {}).filter(([, value]) => Array.isArray(value))
+        Object.entries(prefs['trash.keys'] || {}).filter(([, value]) => validKey(value))
       );
 
       const tbs = new Set(await query({discarded: true}));
 
       // https://github.com/rNeomy/auto-tab-discard/issues/243
-      // Firefox has no "unloaded" status and throws; these tabs are already in the discarded list
-      const isFirefox = /Firefox/.test(navigator.userAgent);
-      if (prefs['trash.unloaded'] && isFirefox === false) {
-        for (const tb of await query({status: 'unloaded'})) {
-          tbs.add(tb);
+      // Firefox has no "unloaded" status and rejects the query; these tabs are in the discarded list
+      if (prefs['trash.unloaded']) {
+        try {
+          for (const tb of await query({status: 'unloaded'})) {
+            tbs.add(tb);
+          }
+        }
+        catch (e) {
+          log('trash', 'unloaded query failed', e.message);
         }
       }
       // https://github.com/rNeomy/auto-tab-discard/issues/358
@@ -75,10 +84,19 @@ chrome.alarms.onAlarm.addListener(alarm => {
         }
         return list.map(item => item.match(/^(?:(\w+):)?([^@]+)(?:@(\d+\w*))?/)).map(
           ([, exprtype, expr, interval]) => {
-            if (
-              (exprtype === undefined && hostname.indexOf(expr) !== -1) ||
-              (exprtype === 're' && (new RegExp(expr)).test(href))
-            ) {
+            let matched = false;
+            if (exprtype === undefined) {
+              matched = hostname.indexOf(expr) !== -1;
+            }
+            else if (exprtype === 're') {
+              try {
+                matched = new RegExp(expr).test(href);
+              }
+              catch (e) {
+                // ignore invalid patterns
+              }
+            }
+            if (matched) {
               return parseInterval(interval) || prefs['trash.period'] * 60 * 60;
             }
           }
@@ -141,7 +159,7 @@ chrome.alarms.onAlarm.addListener(alarm => {
       }
 
       chrome.storage.local.set(prefs);
-    });
+    }).catch(e => log('trash', 'check failed', e.message));
   }
 });
 
