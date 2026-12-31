@@ -5,7 +5,7 @@ import {discard, inprogress} from './core/discard.mjs';
 import {api} from './core/api.js';
 
 const menuApiBridge = typeof api === 'undefined' ? null : api;
-import {query, notify, match, icon} from './core/utils.mjs';
+import {query, notify, match, icon, regexRule} from './core/utils.mjs';
 import {domain} from './core/tld.mjs';
 import {starters} from './core/startup.mjs';
 import {interrupts} from './plugins/loader.mjs';
@@ -333,7 +333,7 @@ import {interrupts} from './plugins/loader.mjs';
           let whitelist = prefs[d ? 'whitelist' : 'whitelist.session'];
 
           if (shiftKey) {
-            rule = 're:^' + tab.url.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&') + '$';
+            rule = regexRule(tab.url);
           }
           else {
             // store the registrable domain so that the rule covers the whole

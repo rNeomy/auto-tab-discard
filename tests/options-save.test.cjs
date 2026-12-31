@@ -6,10 +6,18 @@ const vm = require('node:vm');
 
 const code = fs.readFileSync(path.join(__dirname, '../v3/data/options/index.js'), 'utf8');
 
+// load the real popup rule builder to check the options page's round-trip
+const utilsCode = fs.readFileSync(path.join(__dirname, '../v3/worker/core/utils.mjs'), 'utf8')
+  .replace(/^import .*$/gm, '')
+  .replace(/^export \{.*\};$/gm, '') + '\nthis.regexRule = regexRule;';
+const utilsCtx = vm.createContext({console, prefs: {log: false}, load: Promise.resolve()});
+vm.runInContext(utilsCode, utilsCtx);
+const {regexRule} = utilsCtx;
+
 const LISTS = ['whitelist', 'whitelist-url', 'force.hostnames', 'trash.whitelist-url'];
 
 // returns what the options page stores when "text" is typed in every list
-function save(text) {
+function save(text, options = {}) {
   const elements = {};
   const element = () => ({value: '', checked: false, dataset: {}, listeners: {},
     addEventListener(type, fn) {
@@ -43,13 +51,22 @@ function save(text) {
   for (const id of LISTS) {
     get(id).value = text;
   }
+  for (const [id, value] of Object.entries(options)) {
+    if (id === 'pinned') {
+      get(id).checked = value;
+    }
+    else {
+      get(id).value = value;
+    }
+  }
   get('save').listeners.click();
-  return LISTS.map(id => [...stored[id]]);
+  return stored;
 }
 
 const check = (text, expected) => {
-  for (const [i, rules] of save(text).entries()) {
-    assert.deepEqual(rules, expected, LISTS[i]);
+  const stored = save(text);
+  for (const id of LISTS) {
+    assert.deepEqual([...stored[id]], expected, id);
   }
 };
 
@@ -63,7 +80,22 @@ test('hostnames that start with "http" or "ftp" can be saved', () => {
 });
 
 test('a regular expression rule from the popup keeps its commas', () => {
-  // same escaping as "whitelist-domain" + Shift in menu.mjs
-  const rule = 're:^' + 'https://example.com/a,1.html'.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&') + '$';
+  const rule = regexRule('https://example.com/a,1.html');
   check(rule + ', example.com', [rule, 'example.com']);
+});
+
+test('an escaped backslash before a comma still ends the rule', () => {
+  const rule = String.raw`re:^foo\\`;
+  check(rule + ', example.com', [rule, 'example.com']);
+});
+
+test('three backslashes before a comma keep it inside the rule', () => {
+  const rule = String.raw`re:a\\\,b`;
+  check(rule + ', example.com', [rule, 'example.com']);
+});
+
+test('other options are saved together with the rule lists', () => {
+  const stored = save('httpbin.org', {period: '5', pinned: true});
+  assert.equal(stored.period, 5 * 60);
+  assert.equal(stored.pinned, true);
 });

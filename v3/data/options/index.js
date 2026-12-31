@@ -283,11 +283,31 @@ document.getElementById('./plugins/group-collapse/core.js').addEventListener('ch
   }
 });
 
+/* split a rule list on newlines and on commas that are not escaped by an odd number
+   of backslashes; the popup escapes commas (and backslashes) of regular expressions */
+const splitRules = value => {
+  const rules = [];
+  let start = 0;
+  let escapes = 0;
+  for (let i = 0; i < value.length; i++) {
+    const c = value[i];
+    if (c === '\\') {
+      escapes++;
+      continue;
+    }
+    if ((c === ',' && escapes % 2 === 0) || c === '\n') {
+      rules.push(value.slice(start, i));
+      start = i + 1;
+    }
+    escapes = 0;
+  }
+  rules.push(value.slice(start));
+  return rules;
+};
+
 /* read a list of rules; "https://www.example.com/page" is stored as "www.example.com",
    but not every entry that starts with "http" or "ftp" is a URL (e.g. httpbin.org) */
-const readRules = id => document.getElementById(id).value
-  // the popup escapes the commas of a regular expression rule; they do not separate two rules
-  .split(/(?<!\\),|\n/)
+const readRules = id => splitRules(document.getElementById(id).value)
   .map(s => s.trim())
   .map(s => {
     try {

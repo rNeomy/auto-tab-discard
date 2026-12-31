@@ -59,6 +59,9 @@ const match = (list, hostname, href) => {
   });
 };
 
+/* turn a URL into a regular expression rule matching exactly that URL */
+const regexRule = url => 're:^' + url.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&') + '$';
+
 let statusResolver = null;
 let statusClearer = null;
 const iconStates = new Map();
@@ -131,5 +134,5 @@ const icon = {
   }
 };
 
-export {query, notify, log, match, icon};
+export {query, notify, log, match, icon, regexRule};
 
